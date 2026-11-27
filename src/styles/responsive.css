@@ -1,0 +1,175 @@
+/* responsive.css — Breakpoints halaman pelanggan (mobile-first) */
+
+/* Tablet ke atas: 768px+ */
+@media (min-width: 768px) {
+  /* Navbar — sembunyikan toggle, tampilkan menu horizontal */
+  .navbar__toggle { display: none !important; }
+
+  .navbar__menu {
+    display: flex !important;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--sp-6);
+    /* Reset mobile styles */
+    position: static;
+    background: none;
+    border: none;
+    padding: 0;
+    width: auto;
+  }
+
+  .navbar__list {
+    flex-direction: row;
+    gap: var(--sp-1);
+  }
+
+  .navbar__link { width: auto; padding: var(--sp-2) var(--sp-3); }
+
+  /* Grid */
+  .products-grid { grid-template-columns: repeat(2, 1fr); }
+  .services-grid { grid-template-columns: repeat(2, 1fr); }
+
+  /* Footer */
+  .footer__grid { grid-template-columns: 1fr 1fr; }
+}
+
+/* Desktop: 1024px+ */
+@media (min-width: 1024px) {
+  .products-grid { grid-template-columns: repeat(4, 1fr); }
+  .services-grid { grid-template-columns: repeat(4, 1fr); }
+
+  .hero__content { max-width: 740px; }
+}
+
+/* ─── Mobile: max 767px ─────────────────────────────────── */
+@media (max-width: 767px) {
+  /* Tipografi turun */
+  h1 { font-size: clamp(2rem, 7vw, 2.75rem); }
+  h2 { font-size: clamp(1.5rem, 5vw, 2rem); }
+  h3 { font-size: clamp(1.25rem, 4vw, 1.5rem); }
+
+  .hero__title    { font-size: clamp(2rem, 7vw, 2.75rem); }
+  .hero__subtitle { font-size: var(--fs-base); }
+
+  .page-header__title { font-size: clamp(1.75rem, 6vw, 2.5rem); }
+  .section__title     { font-size: clamp(1.5rem, 5vw, 2rem); }
+  .section            { padding-block: var(--sp-12); }
+  .cta-section        { padding-block: var(--sp-12); }
+
+  /* Navbar mobile */
+  .navbar {
+    height: auto;
+    min-height: var(--navbar-height);
+  }
+
+  .navbar__inner {
+    flex-wrap: wrap;
+    align-items: center;
+    min-height: var(--navbar-height);
+  }
+
+  .navbar__toggle { display: flex; }
+
+  /* Menu disembunyikan secara default di mobile */
+  .navbar__menu {
+    display: none;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    width: 100%;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    padding: var(--sp-3) 0 var(--sp-4);
+    background-color: var(--clr-forest);
+  }
+
+  /* Tampilkan saat menu-open */
+  .navbar--menu-open .navbar__menu { display: flex; }
+
+  .navbar__list {
+    flex-direction: column;
+    align-items: flex-start;
+    width: 100%;
+    gap: 0;
+  }
+
+  .navbar__link {
+    display: block;
+    width: 100%;
+    padding: var(--sp-3) var(--sp-6);
+    border-radius: 0;
+    font-size: var(--fs-base);
+  }
+
+  /* Underline tidak sesuai di mobile */
+  .navbar__link::after { display: none; }
+
+  .navbar__cta {
+    margin: var(--sp-3) var(--sp-5) 0;
+    width: calc(100% - 2 * var(--sp-5));
+    justify-content: center;
+  }
+
+  /* Page header */
+  .page-header { padding-block: var(--sp-8); padding-top: calc(var(--navbar-height) + var(--sp-8)); }
+  .page-header__title    { font-size: clamp(1.75rem, 6vw, 2.5rem); }
+  .page-header__subtitle { font-size: var(--fs-sm); }
+
+  /* Hero */
+  .hero { min-height: 100svh; }
+  .hero__content {
+    padding-top: calc(var(--navbar-height) + var(--sp-10));
+    padding-bottom: var(--sp-12);
+  }
+  .hero__actions { flex-direction: column; }
+  .hero__actions .btn { width: 100%; justify-content: center; }
+
+  /* Grid */
+  .products-grid { grid-template-columns: repeat(2, 1fr); gap: var(--sp-4); }
+  .services-grid { grid-template-columns: repeat(2, 1fr); gap: var(--sp-4); }
+
+  /* Footer */
+  .footer__grid { grid-template-columns: 1fr; gap: var(--sp-8); }
+  .footer__bottom { flex-direction: column; text-align: center; }
+
+  /* Buttons — full width di mobile kecuali ada konteks lain */
+  .btn--block-mobile {
+    display: flex;
+    width: 100%;
+    justify-content: center;
+  }
+
+  /* Modal */
+  .modal         { padding: var(--sp-6); max-height: 95dvh; }
+  .modal-overlay { align-items: flex-end; padding: 0; }
+  .modal {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    max-width: 100%;
+  }
+
+  /* Toast */
+  .toast-container {
+    left: var(--sp-4);
+    right: var(--sp-4);
+    bottom: var(--sp-4);
+    max-width: 100%;
+  }
+  .toast { max-width: 100%; }
+
+  /* Table — horizontal scroll */
+  .table-wrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* Small mobile: max 479px */
+@media (max-width: 479px) {
+  .products-grid { grid-template-columns: 1fr; }
+  .services-grid { grid-template-columns: 1fr; }
+  .radio-group   { flex-direction: column; gap: var(--sp-3); }
+
+  /* Section spacing lebih ketat */
+  .section { padding-block: var(--sp-10); }
+  .section__header { margin-bottom: var(--sp-8); }
+}

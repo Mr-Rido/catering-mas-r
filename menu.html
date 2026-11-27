@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Catering Mas R — Katalog menu masakan Indonesia dan internasional." />
+  <title>Menu — Catering Mas R</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="/src/styles/main.css" />
+  <link rel="stylesheet" href="/src/styles/responsive.css" />
+  <link rel="stylesheet" href="/src/styles/menu.css" />
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar" id="navbar" role="navigation" aria-label="Navigasi utama">
+    <div class="container navbar__inner">
+      <a href="./index.html" class="navbar__brand" aria-label="Catering Mas R beranda">
+        <span class="navbar__wordmark">CATERING MAS R</span><span class="navbar__dot" aria-hidden="true">.</span>
+      </a>
+      <button class="navbar__toggle" id="navToggle"
+              aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="navMenu">
+        <span class="toggle-bar" aria-hidden="true"></span>
+        <span class="toggle-bar" aria-hidden="true"></span>
+        <span class="toggle-bar" aria-hidden="true"></span>
+      </button>
+      <div class="navbar__menu" id="navMenu" role="menu">
+        <ul class="navbar__list">
+          <li role="none"><a href="./index.html"       class="navbar__link"        role="menuitem">Home</a></li>
+          <li role="none"><a href="./menu.html"        class="navbar__link active" role="menuitem">Menu</a></li>
+          <li role="none"><a href="./index.html#about" class="navbar__link"        role="menuitem">Tentang Kami</a></li>
+        </ul>
+        <a href="./menu.html" class="btn btn--gold btn--sm navbar__cta">Pesan Sekarang</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <!-- Page header -->
+    <header class="page-header">
+      <div class="container">
+        <h1 class="page-header__title">Menu Kami</h1>
+        <p class="page-header__subtitle">Masakan Indonesia &amp; Internasional, dibuat dari bahan pilihan</p>
+      </div>
+    </header>
+
+    <!-- Filter & Search -->
+    <section class="section--white" style="padding: 1.5rem 0;">
+      <div class="container">
+        <div class="menu-controls">
+          <div class="menu-search">
+            <label for="searchInput" class="visually-hidden">Cari menu</label>
+            <div class="search-wrapper">
+              <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+              </svg>
+              <input type="search" id="searchInput" class="form-control search-input"
+                placeholder="Cari nama menu..." autocomplete="off" />
+            </div>
+          </div>
+
+          <div class="menu-filters" role="group" aria-label="Filter kategori">
+            <button class="filter-btn active" data-filter="all">Semua</button>
+            <button class="filter-btn" data-filter="makanan">Makanan</button>
+            <button class="filter-btn" data-filter="minuman">Minuman</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Product Grid -->
+    <section class="section--ivory" style="padding: 2rem 0 8rem;">
+      <div class="container">
+        <p class="menu-results" id="menuResults" aria-live="polite"></p>
+        <div class="products-grid" id="productGrid" aria-live="polite">
+          <div class="spinner"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer" role="contentinfo">
+    <div class="container">
+      <div class="footer__grid">
+        <div>
+          <p class="footer__brand-name">Catering Mas R</p>
+          <p class="footer__tagline">Thoughtfully Prepared, Beautifully Served</p>
+          <p class="footer__desc">Menyajikan hidangan berkualitas dengan bahan pilihan untuk setiap momen berharga Anda.</p>
+        </div>
+        <div>
+          <p class="footer__heading">Navigasi</p>
+          <ul class="footer__links">
+            <li><a href="./index.html"    class="footer__link">Beranda</a></li>
+            <li><a href="./menu.html"     class="footer__link">Menu</a></li>
+            <li><a href="./checkout.html" class="footer__link">Pesan Sekarang</a></li>
+          </ul>
+        </div>
+        <div>
+          <p class="footer__heading">Kontak</p>
+          <div class="footer__contact-item">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 0 0 2.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 0 1-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 0 0-1.091-.852H4.5A2.25 2.25 0 0 0 2.25 4.5v2.25Z" />
+            </svg>
+            <span>+62 812-3456-7890</span>
+          </div>
+          <div class="footer__contact-item">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75" />
+            </svg>
+            <span>info@cateringmasr.id</span>
+          </div>
+        </div>
+      </div>
+      <div class="footer__bottom">
+        <p class="footer__copyright" id="footerYear">&copy; 2024 Catering Mas R. Seluruh hak dilindungi.</p>
+        <p class="footer__copyright">Dibuat dengan ❤ untuk bisnis catering terpercaya.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast -->
+  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Floating Cart FAB -->
+  <button class="cart-fab cart-fab--empty" id="cartFab" aria-label="Lihat keranjang pesanan" aria-expanded="false">
+    <svg class="cart-fab__icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 0 0-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 0 0-16.536-1.84M7.5 14.25 5.106 5.272M6 20.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm12.75 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z" />
+    </svg>
+    <span class="cart-fab__count" id="fabCount">0</span>
+    <span class="cart-fab__label">Keranjang</span>
+    <span class="cart-fab__total" id="fabTotal"></span>
+  </button>
+
+  <!-- Cart Drawer Overlay -->
+  <div class="cart-overlay" id="cartOverlay" aria-hidden="true"></div>
+
+  <!-- Cart Drawer -->
+  <aside class="cart-drawer" id="cartDrawer" aria-label="Keranjang pesanan" aria-hidden="true">
+    <div class="cart-drawer__header">
+      <h2 class="cart-drawer__title">Keranjang</h2>
+      <div class="cart-drawer__meta">
+        <span class="cart-drawer__count" id="cartCount">0 item</span>
+        <button class="cart-drawer__close" id="cartClose" aria-label="Tutup keranjang">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="cart-drawer__body">
+      <div class="cart-items" id="cartItems">
+        <div class="cart-empty">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.2" stroke="currentColor" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 0 0-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 0 0-16.536-1.84M7.5 14.25 5.106 5.272M6 20.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm12.75 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z" />
+          </svg>
+          <p>Keranjang masih kosong</p>
+          <span>Tambahkan menu untuk mulai memesan</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="cart-drawer__footer">
+      <div class="cart-subtotal">
+        <span>Total</span>
+        <span class="cart-subtotal__value" id="cartSubtotal">Rp 0</span>
+      </div>
+      <p class="cart-note">Dine-in: min. 2 jenis menu · Delivery: min. 20 total pesanan</p>
+      <a href="./checkout.html" class="btn btn--primary btn--full btn--lg" id="checkoutBtn">
+        Lanjut ke Checkout
+      </a>
+    </div>
+  </aside>
+
+  <!-- Entry point: menu -->
+  <script type="module" src="/src/modules/menu.js"></script>
+</body>
+</html>

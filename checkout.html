@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Catering Mas R — Selesaikan pesanan Anda dengan mudah." />
+  <title>Checkout — Catering Mas R</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="/src/styles/main.css" />
+  <link rel="stylesheet" href="/src/styles/responsive.css" />
+  <link rel="stylesheet" href="/src/styles/checkout.css" />
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar" id="navbar" role="navigation" aria-label="Navigasi utama">
+    <div class="container navbar__inner">
+      <a href="./index.html" class="navbar__brand" aria-label="Catering Mas R beranda">
+        <span class="navbar__wordmark">CATERING MAS R</span><span class="navbar__dot" aria-hidden="true">.</span>
+      </a>
+      <button class="navbar__toggle" id="navToggle"
+              aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="navMenu">
+        <span class="toggle-bar" aria-hidden="true"></span>
+        <span class="toggle-bar" aria-hidden="true"></span>
+        <span class="toggle-bar" aria-hidden="true"></span>
+      </button>
+      <div class="navbar__menu" id="navMenu" role="menu">
+        <ul class="navbar__list">
+          <li role="none"><a href="./index.html"       class="navbar__link"        role="menuitem">Home</a></li>
+          <li role="none"><a href="./menu.html"        class="navbar__link"        role="menuitem">Menu</a></li>
+          <li role="none"><a href="./index.html#about" class="navbar__link"        role="menuitem">Tentang Kami</a></li>
+        </ul>
+        <a href="./menu.html" class="btn btn--gold btn--sm navbar__cta">Pesan Sekarang</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <!-- Page header -->
+    <header class="page-header">
+      <div class="container">
+        <h1 class="page-header__title">Selesaikan Pesanan</h1>
+        <p class="page-header__subtitle">Isi informasi di bawah untuk menyelesaikan pesanan Anda</p>
+      </div>
+    </header>
+
+    <section class="section--ivory" style="padding: 3rem 0 5rem;">
+      <div class="container">
+
+        <!-- Keranjang kosong -->
+        <div class="checkout-empty hidden" id="checkoutEmpty">
+          <div class="checkout-empty__content">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.2" stroke="currentColor" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 0 0-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 0 0-16.536-1.84M7.5 14.25 5.106 5.272M6 20.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm12.75 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z" />
+            </svg>
+            <h2>Keranjang Masih Kosong</h2>
+            <p>Silakan pilih menu terlebih dahulu sebelum checkout.</p>
+            <a href="./menu.html" class="btn btn--primary">Pilih Menu</a>
+          </div>
+        </div>
+
+        <!-- Form checkout -->
+        <div class="checkout-layout" id="checkoutLayout">
+
+          <!-- Kiri: Form -->
+          <div class="checkout-form-col">
+            <div class="checkout-card">
+              <h2 class="checkout-card__title">Informasi Pemesan</h2>
+              <hr class="divider" />
+
+              <form id="checkoutForm" novalidate>
+
+                <!-- Nama -->
+                <div class="form-group">
+                  <label for="custName" class="form-label form-label--required">Nama Lengkap</label>
+                  <input type="text" id="custName" name="custName" class="form-control"
+                    placeholder="Masukkan nama lengkap" autocomplete="name" required />
+                  <span class="form-error hidden" id="custNameError"></span>
+                </div>
+
+                <!-- Telepon -->
+                <div class="form-group">
+                  <label for="custPhone" class="form-label form-label--required">Nomor Telepon</label>
+                  <input type="tel" id="custPhone" name="custPhone" class="form-control"
+                    placeholder="081234567890" autocomplete="tel" required />
+                  <span class="form-error hidden" id="custPhoneError"></span>
+                </div>
+
+                <!-- Jenis Pesanan -->
+                <div class="form-group">
+                  <fieldset>
+                    <legend class="form-label form-label--required">Jenis Pesanan</legend>
+                    <div class="radio-group">
+                      <label class="radio-option">
+                        <input type="radio" name="orderType" value="dine-in" id="typeDineIn" required />
+                        <span>Dine-in <small style="color:var(--clr-muted);font-weight:400">(min. 2 jenis menu)</small></span>
+                      </label>
+                      <label class="radio-option">
+                        <input type="radio" name="orderType" value="delivery" id="typeDelivery" />
+                        <span>Delivery <small style="color:var(--clr-muted);font-weight:400">(min. 20 total pesanan)</small></span>
+                      </label>
+                    </div>
+                  </fieldset>
+                  <span class="form-error hidden" id="orderTypeError"></span>
+                </div>
+
+                <!-- Alamat (hanya delivery) -->
+                <div class="form-group hidden" id="addressGroup">
+                  <label for="custAddress" class="form-label form-label--required">Alamat Pengiriman</label>
+                  <textarea id="custAddress" name="custAddress" class="form-control"
+                    placeholder="Jl. Contoh No. 1, Kelurahan, Kecamatan, Kota — lengkap beserta RT/RW"
+                    rows="3" autocomplete="street-address"></textarea>
+                  <span class="form-error hidden" id="custAddressError"></span>
+                </div>
+
+                <!-- Tanggal -->
+                <div class="form-group">
+                  <label for="orderDate" class="form-label form-label--required">Tanggal Pesanan</label>
+                  <input type="date" id="orderDate" name="orderDate" class="form-control" required />
+                  <span class="form-error hidden" id="orderDateError"></span>
+                </div>
+
+                <!-- Waktu -->
+                <div class="form-group">
+                  <label for="orderTime" class="form-label form-label--required">Waktu Pesanan</label>
+                  <input type="time" id="orderTime" name="orderTime" class="form-control" required />
+                  <span class="form-error hidden" id="orderTimeError"></span>
+                </div>
+
+                <!-- Catatan -->
+                <div class="form-group">
+                  <label for="orderNote" class="form-label">
+                    Catatan Tambahan <span style="color:var(--clr-muted);font-weight:400">(opsional)</span>
+                  </label>
+                  <textarea id="orderNote" name="orderNote" class="form-control"
+                    placeholder="Alergi makanan, permintaan khusus, instruksi pengiriman, dll."
+                    rows="2"></textarea>
+                </div>
+
+                <button type="submit" class="btn btn--primary btn--full btn--lg" id="submitOrder">
+                  Konfirmasi Pesanan
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Kanan: Ringkasan -->
+          <aside class="checkout-summary-col" aria-label="Ringkasan pesanan">
+            <div class="checkout-card checkout-card--sticky">
+              <h2 class="checkout-card__title">Ringkasan Pesanan</h2>
+              <hr class="divider" />
+
+              <ul class="order-items" id="orderItems" aria-live="polite">
+                <!-- JS mengisi daftar item -->
+              </ul>
+
+              <hr class="divider" />
+
+              <div class="order-totals">
+                <div class="order-total-row">
+                  <span>Subtotal</span>
+                  <span id="summarySubtotal">Rp 0</span>
+                </div>
+                <div class="order-total-row order-total-row--total">
+                  <span>Total</span>
+                  <span id="summaryTotal">Rp 0</span>
+                </div>
+              </div>
+
+              <div class="order-info">
+                <p id="summaryMinNote">
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" style="width:13px;height:13px;display:inline;vertical-align:middle;margin-right:4px;">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z" />
+                  </svg>
+                  Minimal 2 jenis menu (dine-in) · Minimal 20 total pesanan (delivery).
+                </p>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <!-- Konfirmasi sukses -->
+        <div class="order-success hidden" id="orderSuccess" role="alert">
+          <div class="order-success__content">
+            <div class="order-success__icon" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+              </svg>
+            </div>
+            <h2>Pesanan Berhasil Dibuat!</h2>
+            <p>Terima kasih, <strong id="successCustomerName"></strong>. Pesanan Anda telah diterima dan sedang kami proses.</p>
+            <div class="order-success__id">
+              Nomor Pesanan: <strong id="successOrderId"></strong>
+            </div>
+            <div class="order-success__total">
+              Total: <strong id="successTotal"></strong>
+            </div>
+            <p class="order-success__note">
+              Simpan nomor pesanan Anda. Admin akan memperbarui status pesanan segera.
+            </p>
+            <div class="order-success__actions">
+              <a href="./menu.html"  class="btn btn--outline">Pesan Lagi</a>
+              <a href="./index.html" class="btn btn--primary">Kembali ke Beranda</a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer" role="contentinfo">
+    <div class="container">
+      <div class="footer__grid">
+        <div>
+          <p class="footer__brand-name">Catering Mas R</p>
+          <p class="footer__tagline">Thoughtfully Prepared, Beautifully Served</p>
+          <p class="footer__desc">Menyajikan hidangan berkualitas dengan bahan pilihan untuk setiap momen berharga Anda.</p>
+        </div>
+        <div>
+          <p class="footer__heading">Kontak</p>
+          <div class="footer__contact-item">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 0 0 2.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 0 1-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 0 0-1.091-.852H4.5A2.25 2.25 0 0 0 2.25 4.5v2.25Z" />
+            </svg>
+            <span>+62 812-3456-7890</span>
+          </div>
+          <div class="footer__contact-item">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75" />
+            </svg>
+            <span>info@cateringmasr.id</span>
+          </div>
+        </div>
+      </div>
+      <div class="footer__bottom">
+        <p class="footer__copyright" id="footerYear">&copy; 2024 Catering Mas R. Seluruh hak dilindungi.</p>
+        <p class="footer__copyright">Dibuat dengan ❤ untuk bisnis catering terpercaya.</p>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Entry point: checkout -->
+  <script type="module" src="/src/modules/checkout.js"></script>
+</body>
+</html>
