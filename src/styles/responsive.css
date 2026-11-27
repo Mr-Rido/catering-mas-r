@@ -149,12 +149,15 @@
 
   /* Toast */
   .toast-container {
+    top: calc(var(--navbar-height) + var(--sp-3));
     left: var(--sp-4);
     right: var(--sp-4);
-    bottom: var(--sp-4);
+    bottom: auto;
+    transform: none;
+    width: auto;
     max-width: 100%;
   }
-  .toast { max-width: 100%; }
+  .toast { width: 100%; max-width: 100%; }
 
   /* Table — horizontal scroll */
   .table-wrapper {

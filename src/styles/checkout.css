@@ -41,9 +41,9 @@
   font-size: var(--fs-sm);
 }
 
-.order-item__name  { flex: 1; color: var(--clr-charcoal); font-weight: 500; }
-.order-item__qty   { color: var(--clr-muted); flex-shrink: 0; }
-.order-item__price { font-weight: 600; color: var(--clr-forest); flex-shrink: 0; }
+.order-item__name  { flex: 1; min-width: 0; color: var(--clr-charcoal); font-weight: 500; word-break: break-word; }
+.order-item__qty   { color: var(--clr-muted); flex-shrink: 0; white-space: nowrap; }
+.order-item__price { font-weight: 600; color: var(--clr-forest); flex-shrink: 0; white-space: nowrap; }
 
 .order-totals {
   display: flex;
@@ -73,6 +73,51 @@
   color: var(--clr-muted);
   line-height: 1.6;
   margin-bottom: var(--sp-4);
+}
+
+/* Peringatan syarat checkout */
+.checkout-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  background-color: #FEF2F2;
+  border: 1px solid #FECACA;
+  border-left: 3.5px solid var(--clr-cancel);
+  border-radius: var(--radius);
+  padding: var(--sp-3) var(--sp-4);
+  margin-bottom: var(--sp-5);
+  font-size: var(--fs-sm);
+  color: #7F1D1D;
+  line-height: 1.5;
+}
+
+.checkout-alert svg {
+  width: 20px;
+  height: 20px;
+  color: var(--clr-cancel);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.checkout-alert__body { flex: 1; min-width: 0; }
+
+.checkout-alert__link {
+  display: inline-block;
+  margin-top: var(--sp-2);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--clr-forest);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.checkout-alert__link:hover { color: var(--clr-gold); }
+
+#submitOrder:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
 }
 
 /* Empty checkout */

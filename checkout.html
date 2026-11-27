@@ -101,7 +101,7 @@
                       </label>
                       <label class="radio-option">
                         <input type="radio" name="orderType" value="delivery" id="typeDelivery" />
-                        <span>Delivery <small style="color:var(--clr-muted);font-weight:400">(min. 20 total pesanan)</small></span>
+                        <span>Delivery <small style="color:var(--clr-muted);font-weight:400">(min. 20 total porsi)</small></span>
                       </label>
                     </div>
                   </fieldset>
@@ -139,6 +139,17 @@
                   <textarea id="orderNote" name="orderNote" class="form-control"
                     placeholder="Alergi makanan, permintaan khusus, instruksi pengiriman, dll."
                     rows="2"></textarea>
+                </div>
+
+                <!-- Peringatan syarat minimum / ketersediaan -->
+                <div class="checkout-alert hidden" id="checkoutRuleAlert" role="alert" aria-live="polite">
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z" />
+                  </svg>
+                  <div class="checkout-alert__body">
+                    <p id="checkoutRuleAlertText"></p>
+                    <a href="./menu.html" class="checkout-alert__link">Kembali ke Menu untuk tambah pesanan &rarr;</a>
+                  </div>
                 </div>
 
                 <button type="submit" class="btn btn--primary btn--full btn--lg" id="submitOrder">

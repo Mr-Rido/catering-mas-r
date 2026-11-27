@@ -5,7 +5,7 @@ import { ensureProducts, getAllProducts } from '../services/product-service.js';
 import { StorageService } from '../services/storage-service.js';
 import { formatRupiah } from '../utils/formatter.js';
 
-const MIN_QTY = 2;
+const MIN_QTY = 1; // minimal 1 porsi per menu, aturan minimum diatur di checkout
 
 // State
 let allProducts  = [];
@@ -210,7 +210,7 @@ function addToCart(productId) {
   if (idx !== -1) {
     cart[idx].qty += 1;
   } else {
-    cart.push({ id: productId, name: product.name, price: product.price, qty: MIN_QTY });
+    cart.push({ id: productId, name: product.name, price: product.price, qty: 1 });
   }
 
   StorageService.saveCart(cart);
@@ -224,8 +224,8 @@ function changeQty(productId, delta) {
   if (idx === -1) return;
 
   const newQty = cart[idx].qty + delta;
-  if (newQty < MIN_QTY) {
-    showToast(`Minimal ${MIN_QTY} porsi per menu`, 'warning');
+  if (newQty < 1) {
+    showToast('Minimal 1 porsi per menu', 'warning');
     return;
   }
 

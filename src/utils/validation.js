@@ -13,11 +13,13 @@ export function validateCheckout(data) {
 
 export function validateCartMinimum(cartItems, orderType) {
   const errors = [];
-  const min = orderType === 'delivery' ? 20 : 2;
-  cartItems.forEach(item => {
-    if (item.qty < min) {
-      errors.push(`${item.name}: minimal ${min} porsi untuk ${orderType === 'delivery' ? 'delivery' : 'dine-in'}`);
+  if (orderType === 'dine-in' && cartItems.length < 2) {
+    errors.push(`Dine-in membutuhkan minimal 2 jenis menu berbeda. Saat ini baru ${cartItems.length} jenis menu.`);
+  } else if (orderType === 'delivery') {
+    const totalQty = cartItems.reduce((sum, item) => sum + item.qty, 0);
+    if (totalQty < 20) {
+      errors.push(`Delivery membutuhkan minimal 20 total porsi keseluruhan. Saat ini total ${totalQty} porsi.`);
     }
-  });
+  }
   return errors;
 }

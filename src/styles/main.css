@@ -437,7 +437,17 @@ strong { font-weight: 600; }
   flex-direction: column;
 }
 
-.card__image { position: relative; overflow: hidden; }
+.card__image { position: relative; overflow: hidden; background-color: var(--clr-ivory-dark); }
+
+.product-img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  display: block;
+  transition: transform var(--ease);
+}
+
+.card:hover .product-img { transform: scale(1.03); }
 
 .card__body {
   padding: var(--sp-5);
@@ -845,20 +855,23 @@ select.form-control {
 /* ─── Toast ───────────────────────────────────────────────── */
 .toast-container {
   position: fixed;
-  bottom: var(--sp-6);
-  right: var(--sp-6);
+  top: calc(var(--navbar-height) + var(--sp-4));
+  left: 50%;
+  transform: translateX(-50%);
   z-index: 999;
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: var(--sp-3);
   pointer-events: none;
-  max-width: 360px;
+  width: max-content;
+  max-width: calc(100vw - 2 * var(--sp-6));
 }
 
 .toast {
   background-color: var(--clr-charcoal);
   color: var(--clr-ivory);
-  padding: var(--sp-4) var(--sp-5);
+  padding: var(--sp-3) var(--sp-5);
   border-radius: var(--radius-md);
   font-size: var(--fs-sm);
   box-shadow: var(--shadow-lg);
@@ -866,7 +879,7 @@ select.form-control {
   align-items: center;
   gap: var(--sp-3);
   pointer-events: all;
-  animation: toastIn 0.3s ease forwards;
+  animation: toastIn 0.25s ease forwards;
   border-left: 3px solid var(--clr-gold);
   line-height: 1.4;
 }
@@ -876,8 +889,8 @@ select.form-control {
 .toast--warning { border-left-color: var(--clr-gold); }
 
 @keyframes toastIn {
-  from { opacity: 0; transform: translateX(calc(100% + var(--sp-6))); }
-  to   { opacity: 1; transform: translateX(0); }
+  from { opacity: 0; transform: translateY(-12px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
 /* ─── Spinner ─────────────────────────────────────────────── */

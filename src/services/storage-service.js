@@ -29,11 +29,25 @@ export const StorageService = {
   getOrders()         { return get(KEYS.orders) || []; },
   saveOrders(list)    { return set(KEYS.orders, list); },
 
-  // Seed — tulis hanya jika belum ada
+  // Seed — tulis jika belum ada, atau lengkapi path gambar jika masih kosong
   seedProducts(seeds) {
     const existing = get(KEYS.products);
     if (!existing || !existing.length) {
       set(KEYS.products, seeds);
+      return;
     }
+
+    let updated = false;
+    const synced = existing.map(item => {
+      if (!item.image) {
+        const seed = seeds.find(s => s.id === item.id);
+        if (seed?.image) {
+          updated = true;
+          return { ...item, image: seed.image };
+        }
+      }
+      return item;
+    });
+    if (updated) set(KEYS.products, synced);
   }
 };
