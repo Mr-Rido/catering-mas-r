@@ -101,3 +101,24 @@ test('total yang melampaui batas integer aman ditolak', () => {
   setup([{ id: 'P001', qty: Number.MAX_SAFE_INTEGER }]);
   assert.equal(validateCart('dine-in').valid, false);
 });
+
+test('jadwal delivery menolak tanggal yang sudah lewat', async () => {
+  const { getLocalDate, validateScheduledDelivery } = await import('../src/utils/schedule-validator.js');
+  const now = new Date(2026, 11, 3, 14, 30);
+  assert.match(validateScheduledDelivery('2026-12-02', '15:00', now), /tidak boleh di masa lalu/);
+  assert.equal(validateScheduledDelivery('2026-12-04', '08:00', now), '');
+  assert.equal(getLocalDate(now), '2026-12-03');
+});
+
+test('jadwal delivery menolak waktu sekarang atau yang sudah lewat pada hari yang sama', async () => {
+  const { validateScheduledDelivery } = await import('../src/utils/schedule-validator.js');
+  const now = new Date(2026, 11, 3, 14, 30);
+  assert.match(validateScheduledDelivery('2026-12-03', '14:30', now), /setelah waktu sekarang/);
+  assert.match(validateScheduledDelivery('2026-12-03', '14:00', now), /setelah waktu sekarang/);
+  assert.equal(validateScheduledDelivery('2026-12-03', '14:31', now), '');
+});
+
+test('jadwal delivery mewajibkan tanggal dan waktu', async () => {
+  const { validateScheduledDelivery } = await import('../src/utils/schedule-validator.js');
+  assert.match(validateScheduledDelivery('', '', new Date()), /wajib diisi/);
+});
