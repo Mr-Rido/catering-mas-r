@@ -3,6 +3,7 @@ import { initNavbar, initPageTransitions } from '../interactions/jquery.js';
 import { ensureProducts, getAllProducts } from '../services/product-service.js';
 import { StorageService } from '../services/storage-service.js';
 import { formatRupiah } from '../utils/formatter.js';
+import { addCartItem, changeCartQuantity, getCart, getCartDetails, removeCartItem } from '../services/cart-service.js';
 import { initCustomerNavigation, updateCustomerCartCount } from '../components/customer-navigation.js';
 
 // State
@@ -197,92 +198,68 @@ function initCartEvents() {
 }
 
 function addToCart(productId) {
-  const product = allProducts.find(p => p.id === productId);
-  if (!product || !product.available) return;
-
-  const cart = StorageService.getCart();
-  const idx  = cart.findIndex(i => i.id === productId);
-
-  if (idx !== -1) {
-    cart[idx].qty += 1;
-  } else {
-    cart.push({ id: productId, name: product.name, price: product.price, qty: 1 });
+  try {
+    addCartItem(productId);
+    renderCart();
+    const product = getAllProducts().find(item => item.id === productId);
+    showToast(`${product?.name || 'Menu'} ditambahkan ke keranjang`, 'success');
+  } catch (error) {
+    showToast(error.message, 'error');
   }
-
-  StorageService.saveCart(cart);
-  renderCart();
-  showToast(`${product.name} ditambahkan ke keranjang`, 'success');
 }
 
 function changeQty(productId, delta) {
-  const cart = StorageService.getCart();
-  const idx  = cart.findIndex(i => i.id === productId);
-  if (idx === -1) return;
-
-  const newQty = cart[idx].qty + delta;
-  if (newQty < 1) {
-    showToast('Minimal 1 porsi per menu', 'warning');
-    return;
+  try {
+    changeCartQuantity(productId, delta);
+    renderCart();
+  } catch (error) {
+    showToast(error.message, 'warning');
   }
-
-  cart[idx].qty = newQty;
-  StorageService.saveCart(cart);
-  renderCart();
 }
 
 function removeFromCart(productId) {
-  const cart = StorageService.getCart().filter(i => i.id !== productId);
-  StorageService.saveCart(cart);
+  const product = getAllProducts().find(item => item.id === productId);
+  const confirmed = window.confirm(`Apakah Anda yakin ingin menghapus ${product?.name || 'menu ini'} dari keranjang?`);
+  if (!confirmed) return;
+
+  removeCartItem(productId);
   renderCart();
-  // Tutup drawer jika keranjang kosong
-  if (!cart.length) closeDrawer();
+  if (!getCart().length) closeDrawer();
 }
 
 function renderCart() {
-  const cart      = StorageService.getCart();
-  const totalQty  = cart.reduce((s, i) => s + i.qty, 0);
-  const subtotal  = cart.reduce((s, i) => s + i.price * i.qty, 0);
-  const isEmpty   = !cart.length;
+  const cart = getCartDetails();
+  const totalQty = cart.reduce((sum, item) => sum + item.quantity, 0);
+  const subtotal = cart.reduce((sum, item) => sum + item.subtotal, 0);
+  const isEmpty = !cart.length;
 
   updateCustomerCartCount();
-
-  // Update drawer header
   const countEl = document.getElementById('cartCount');
   if (countEl) countEl.textContent = `${totalQty} porsi`;
-
-  // Update subtotal
   const subEl = document.getElementById('cartSubtotal');
   if (subEl) subEl.textContent = formatRupiah(subtotal);
 
-  // FAB
-  const fab      = document.getElementById('cartFab');
+  const fab = document.getElementById('cartFab');
   const fabCount = document.getElementById('fabCount');
   const fabTotal = document.getElementById('fabTotal');
-  if (fab)      fab.classList.toggle('cart-fab--empty', isEmpty);
+  if (fab) fab.classList.toggle('cart-fab--empty', isEmpty);
   if (fabCount) fabCount.textContent = totalQty;
   if (fabTotal) fabTotal.textContent = isEmpty ? '' : formatRupiah(subtotal);
 
-  // Items list
   const $items = $('#cartItems');
   if (isEmpty) {
-    $items.html(`
-      <div class="cart-empty">
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.2" stroke="currentColor" aria-hidden="true">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 0 0-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 0 0-16.536-1.84M7.5 14.25 5.106 5.272M6 20.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm12.75 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z" />
-        </svg>
-        <p>Keranjang masih kosong</p>
-        <span>Tambahkan menu untuk mulai memesan</span>
-      </div>`);
+    $items.html('<div class="cart-empty"><p>Keranjang masih kosong</p><span>Tambahkan menu untuk mulai memesan</span></div>');
   } else {
-    $items.html(cart.map(renderCartItem).join(''));
+    $items.html(cart.map(item => renderCartItem({
+      id: item.productId,
+      name: item.product?.name || 'Menu tidak ditemukan',
+      price: item.unitPrice || 0,
+      qty: item.quantity
+    })).join(''));
   }
 
-  // Checkout button
   const btn = document.getElementById('checkoutBtn');
-  if (btn) {
-    btn.style.pointerEvents = isEmpty ? 'none' : '';
-    btn.style.opacity       = isEmpty ? '0.5' : '';
-  }
+  if (btn) btn.disabled = isEmpty;
 }
 
 function renderCartItem(item) {
