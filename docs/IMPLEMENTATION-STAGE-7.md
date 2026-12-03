@@ -50,12 +50,20 @@ Tes otomatis mencakup validasi keranjang dan checkout, batas minimum porsi, biay
 ### Sinkronisasi antar-tab
 
 - [ ] Perubahan pesanan pada tab admin terlihat pada tab customer setelah event storage diterima.
-- [ ] Perubahan katalog/kategori terlihat setelah halaman customer dimuat ulang atau menerima pembaruan yang didukung.
+- [ ] Perubahan produk dan kategori dari tab admin memperbarui katalog, filter kategori, dan tabel admin pada tab lain melalui event storage.
+- [ ] Penghapusan kategori aktif mengembalikan filter customer ke Semua tanpa membuat katalog kosong.
+- [ ] Uji manual sinkronisasi dua tab pada origin yang sama; LocalStorage tidak menyinkronkan antarperangkat.
 - [ ] Tidak ada klaim sinkronisasi antarperangkat; LocalStorage hanya berlaku pada browser dan origin yang sama.
+
+## Implementasi Tahap 7
+
+- Halaman katalog customer mendengarkan perubahan `catering_products` dan `catering_categories` dari tab lain, memuat ulang produk, membangun ulang filter kategori, dan kembali ke filter Semua jika kategori aktif sudah dihapus.
+- Dashboard admin mendengarkan perubahan pesanan, produk, dan kategori sehingga statistik serta tabel diperbarui lintas-tab.
+- Penanganan event `storage` hanya berlaku pada tab lain dalam browser dan origin yang sama; perubahan pada tab yang menulis data tidak memicu event tersebut pada tab itu sendiri.
 
 ## Status
 
-Tes otomatis dan build harus diverifikasi melalui hasil GitHub Actions terbaru. Checklist browser nyata, perangkat fisik, aksesibilitas, dan sinkronisasi lintas-tab tetap perlu diuji manual sebelum Tahap 7 dinyatakan selesai.
+Tes otomatis dan build diverifikasi melalui GitHub Actions. Pengujian browser nyata, perangkat fisik, aksesibilitas keyboard/pembaca layar, dan sinkronisasi lintas-tab tetap perlu diuji manual sebelum Tahap 7 dinyatakan selesai.
 
 ## Batasan
 
