@@ -1,346 +1,227 @@
-// Checkout page — form, validasi, simpan order
+// checkout
 import { initNavbar, initPageTransitions } from '../interactions/jquery.js';
+import { initCustomerNavigation, updateCustomerCartCount } from '../components/customer-navigation.js';
 import { StorageService } from '../services/storage-service.js';
-import { getAllProducts } from '../services/product-service.js';
+import { ensureProducts } from '../services/product-service.js';
+import { getCartTotals, validateCart } from '../services/cart-service.js';
 import { createOrder } from '../services/order-service.js';
+import { APP_CONFIG } from '../config.js';
 import { formatRupiah } from '../utils/formatter.js';
 
-const MIN_DELIVERY = 20; // total qty semua item untuk delivery
+const SERVICE = APP_CONFIG.serviceTypes;
+let submitting = false;
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', init);
+
+function init() {
+  ensureProducts();
+  initCustomerNavigation('cart');
   initPageTransitions();
   initNavbar();
   setFooterYear();
 
   const cart = StorageService.getCart();
-  if (!cart.length) {
+  if (!Array.isArray(cart) || !cart.length) {
     showEmptyState();
-  } else {
-    renderOrderSummary(cart);
-    initOrderTypeToggle();
-    initFormSubmit();
-    setMinDate();
-    updateRequirementWarning();
+    return;
   }
-});
 
-// Copyright year
+  bindServiceOptions();
+  bindDeliverySchedule();
+  bindForm();
+  renderSummary();
+  setMinimumScheduleDate();
+  window.addEventListener('storage', handleStorageChange);
+  window.addEventListener('cart:updated', renderSummary);
+}
+
 function setFooterYear() {
   const el = document.getElementById('footerYear');
-  if (el) el.innerHTML = `&copy; ${new Date().getFullYear()} Catering Mas R. Seluruh hak dilindungi.`;
+  if (el) el.textContent = `© ${new Date().getFullYear()} Catering Mas R. Seluruh hak dilindungi.`;
 }
 
-// Tanggal minimum = hari ini
-function setMinDate() {
-  const dateInput = document.getElementById('orderDate');
-  if (!dateInput) return;
-  const today = new Date().toISOString().split('T')[0];
-  dateInput.min = today;
-}
-
-// State keranjang kosong
 function showEmptyState() {
   document.getElementById('checkoutEmpty')?.classList.remove('hidden');
   document.getElementById('checkoutLayout')?.classList.add('hidden');
 }
 
-// Render ringkasan pesanan
-function renderOrderSummary(cart) {
-  const listEl = document.getElementById('orderItems');
-  if (!listEl) return;
+function renderSummary() {
+  const orderType = document.querySelector('input[name="orderType"]:checked')?.value || '';
+  const totals = getCartTotals(orderType);
+  const list = document.getElementById('orderItems');
+  if (!list) return;
+  if (!totals.items.length) {
+    showEmptyState();
+    return;
+  }
 
-  // Re-validasi harga dari produk terbaru
-  const products  = getAllProducts();
-  const validated = cart.map(item => {
-    const product = products.find(p => p.id === item.id);
-    return { ...item, price: product ? product.price : item.price };
+  list.replaceChildren();
+  totals.items.forEach(item => {
+    const row = document.createElement('li');
+    row.className = 'order-item';
+    const name = document.createElement('span');
+    name.className = 'order-item__name';
+    name.textContent = item.product?.name || 'Menu tidak ditemukan';
+    const qty = document.createElement('span');
+    qty.className = 'order-item__qty';
+    qty.textContent = `× ${item.quantity} porsi`;
+    const price = document.createElement('span');
+    price.className = 'order-item__price';
+    price.textContent = formatRupiah(item.subtotal);
+    row.append(name, qty, price);
+    list.append(row);
   });
 
-  listEl.innerHTML = validated.map(item => `
-    <li class="order-item">
-      <span class="order-item__name">${item.name}</span>
-      <span class="order-item__qty">× ${item.qty} porsi</span>
-      <span class="order-item__price">${formatRupiah(item.price * item.qty)}</span>
-    </li>`).join('');
+  document.getElementById('summarySubtotal').textContent = formatRupiah(totals.subtotal);
+  document.getElementById('summaryDeliveryFee').textContent = formatRupiah(totals.deliveryFee);
+  document.getElementById('summaryTotal').textContent = formatRupiah(totals.total);
 
-  const subtotal = validated.reduce((s, i) => s + i.price * i.qty, 0);
-  const subEl = document.getElementById('summarySubtotal');
-  const totEl = document.getElementById('summaryTotal');
-  if (subEl) subEl.textContent = formatRupiah(subtotal);
-  if (totEl) totEl.textContent = formatRupiah(subtotal);
+  const note = document.getElementById('summaryMinNote');
+  if (note) note.textContent = orderType === SERVICE.DELIVERY
+    ? `Delivery minimal ${APP_CONFIG.minimumOrder.delivery} porsi total. Biaya pengiriman tetap Rp15.000.`
+    : `Dine-in minimal ${APP_CONFIG.minimumOrder.dineIn} porsi total. Datang langsung, tanpa reservasi.`;
+
+  updateCustomerCartCount();
+  updateRequirementWarning();
 }
 
-// Toggle alamat berdasarkan jenis pesanan
-function initOrderTypeToggle() {
-  const radios       = document.querySelectorAll('input[name="orderType"]');
-  const addressGroup = document.getElementById('addressGroup');
-
-  radios.forEach(radio => {
+function bindServiceOptions() {
+  document.querySelectorAll('input[name="orderType"]').forEach(radio => {
     radio.addEventListener('change', () => {
-      const isDelivery = radio.value === 'delivery' && radio.checked;
-      if (addressGroup) addressGroup.classList.toggle('hidden', !isDelivery);
-      updateSummaryMinNote(isDelivery ? 'delivery' : 'dine-in');
-      updateRequirementWarning(isDelivery ? 'delivery' : 'dine-in');
+      const delivery = radio.checked && radio.value === SERVICE.DELIVERY;
+      document.getElementById('addressGroup')?.classList.toggle('hidden', !delivery);
+      document.getElementById('deliveryScheduleGroup')?.classList.toggle('hidden', !delivery);
+      if (!delivery) {
+        document.getElementById('custAddress').value = '';
+        document.getElementById('scheduledDate').value = '';
+        document.getElementById('scheduledTime').value = '';
+      }
+      renderSummary();
     });
   });
 }
 
-function updateSummaryMinNote(type) {
-  const noteEl = document.getElementById('summaryMinNote');
-  if (!noteEl) return;
-  noteEl.textContent = type === 'delivery'
-    ? 'Delivery: minimal 20 total porsi dari semua menu.'
-    : 'Dine-in: minimal 2 jenis menu berbeda (porsi per menu bebas).';
-}
-
-// Tampilkan peringatan & nonaktifkan tombol kirim jika ketentuan belum terpenuhi
-function updateRequirementWarning(selectedType) {
-  const orderType = selectedType || document.querySelector('input[name="orderType"]:checked')?.value || '';
-  const alertBox  = document.getElementById('checkoutRuleAlert');
-  const alertText = document.getElementById('checkoutRuleAlertText');
-  const submitBtn = document.getElementById('submitOrder');
-  if (!alertBox || !alertText) return;
-
-  const cart     = StorageService.getCart();
-  const products = getAllProducts();
-  let message    = '';
-
-  // Cek produk tidak tersedia terlebih dahulu
-  for (const item of cart) {
-    const product = products.find(p => p.id === item.id);
-    if (!product || !product.available) {
-      message = `"${item.name}" sudah tidak tersedia. Hapus menu tersebut dari keranjang sebelum checkout.`;
-      break;
-    }
-  }
-
-  // Cek ketentuan minimum sesuai jenis pesanan
-  if (!message && orderType === 'dine-in' && cart.length < 2) {
-    message = `Pesanan Dine-in membutuhkan minimal 2 jenis menu berbeda. Saat ini baru ada ${cart.length} jenis menu di keranjang.`;
-  } else if (!message && orderType === 'delivery') {
-    const totalQty = cart.reduce((s, i) => s + i.qty, 0);
-    if (totalQty < MIN_DELIVERY) {
-      const kurang = MIN_DELIVERY - totalQty;
-      message = `Pesanan Delivery membutuhkan minimal ${MIN_DELIVERY} total porsi keseluruhan. Saat ini total ${totalQty} porsi (kurang ${kurang} porsi lagi).`;
-    }
-  }
-
-  if (message) {
-    alertText.textContent = message;
-    alertBox.classList.remove('hidden');
-    if (submitBtn) submitBtn.disabled = true;
-  } else {
-    alertText.textContent = '';
-    alertBox.classList.add('hidden');
-    if (submitBtn) submitBtn.disabled = false;
-  }
-}
-
-// Submit & validasi
-function initFormSubmit() {
-  const form = document.getElementById('checkoutForm');
-  if (!form) return;
-
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
-    clearAllErrors();
-
-    const formData  = collectFormData();
-    const isValid   = validateAll(formData);
-
-    if (!isValid) return;
-
-    // Validasi cart terhadap produk terbaru
-    const cartErrors = validateCartAgainstProducts(formData.orderType);
-    if (cartErrors.length) {
-      updateRequirementWarning(formData.orderType);
-      showToast(cartErrors[0], 'error');
-      return;
-    }
-
-    submitOrder(formData);
+function bindDeliverySchedule() {
+  document.querySelectorAll('input[name="deliveryMode"]').forEach(radio => {
+    radio.addEventListener('change', () => {
+      const scheduled = radio.checked && radio.value === 'scheduled';
+      document.getElementById('scheduleFields')?.classList.toggle('hidden', !scheduled);
+      document.getElementById('scheduledDate').required = scheduled;
+      document.getElementById('scheduledTime').required = scheduled;
+      clearFieldError('scheduledDateError', 'scheduledDate');
+      clearFieldError('scheduledTimeError', 'scheduledTime');
+    });
   });
 }
 
-// Kumpulkan nilai form
+function setMinimumScheduleDate() {
+  const date = document.getElementById('scheduledDate');
+  if (!date) return;
+  date.min = getLocalDate();
+  date.value = getLocalDate();
+}
+
+function getLocalDate() {
+  const now = new Date();
+  return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+}
+
+function getLocalTime() {
+  const now = new Date();
+  return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+}
+
+function bindForm() {
+  document.getElementById('checkoutForm')?.addEventListener('submit', event => {
+    event.preventDefault();
+    if (submitting) return;
+    clearAllErrors();
+
+    const data = collectFormData();
+    if (!validateForm(data)) return;
+
+    const check = validateCart(data.orderType);
+    if (!check.valid) {
+      showRuleAlert(check.errors[0]);
+      return;
+    }
+    submitOrder(data);
+  });
+}
+
 function collectFormData() {
-  const orderTypeEl = document.querySelector('input[name="orderType"]:checked');
+  const checked = name => document.querySelector(`input[name="${name}"]:checked`)?.value || '';
   return {
-    customerName:  document.getElementById('custName')?.value.trim()    || '',
-    customerPhone: document.getElementById('custPhone')?.value.trim()   || '',
-    orderType:     orderTypeEl?.value || '',
-    address:       document.getElementById('custAddress')?.value.trim() || '',
-    date:          document.getElementById('orderDate')?.value          || '',
-    time:          document.getElementById('orderTime')?.value          || '',
-    note:          document.getElementById('orderNote')?.value.trim()   || ''
+    customerName: document.getElementById('custName').value.trim(),
+    customerPhone: document.getElementById('custPhone').value.trim().replace(/[\s-]/g, ''),
+    orderType: checked('orderType'),
+    address: document.getElementById('custAddress').value.trim(),
+    deliveryMode: checked('deliveryMode') || 'asap',
+    scheduledDate: document.getElementById('scheduledDate').value,
+    scheduledTime: document.getElementById('scheduledTime').value,
+    note: document.getElementById('orderNote').value.trim()
   };
 }
 
-// Validasi semua field
-function validateAll(data) {
+function validateForm(data) {
   let valid = true;
-
-  if (!data.customerName) {
-    showFieldError('custNameError', 'Nama lengkap wajib diisi.');
-    markError('custName');
+  if (data.customerName.length < 2 || data.customerName.length > 80) {
+    fieldError('custNameError', 'Nama harus terdiri dari 2–80 karakter.', 'custName');
+    valid = false;
+  }
+  if (!/^(\+62|0)[0-9]{8,13}$/.test(data.customerPhone)) {
+    fieldError('custPhoneError', 'Nomor telepon tidak valid. Contoh: 081234567890.', 'custPhone');
+    valid = false;
+  }
+  if (![SERVICE.DINE_IN, SERVICE.DELIVERY].includes(data.orderType)) {
+    fieldError('orderTypeError', 'Pilih jenis pesanan.');
+    valid = false;
+  }
+  if (data.orderType === SERVICE.DELIVERY && data.address.length < 10) {
+    fieldError('custAddressError', 'Masukkan alamat pengiriman lengkap (minimal 10 karakter).', 'custAddress');
+    valid = false;
+  }
+  if (data.note.length > 500) {
+    fieldError('orderNoteError', 'Catatan maksimal 500 karakter.', 'orderNote');
     valid = false;
   }
 
-  if (!data.customerPhone || !/^(\+62|0)[0-9]{8,13}$/.test(data.customerPhone.replace(/[\s\-]/g, ''))) {
-    showFieldError('custPhoneError', 'Nomor telepon tidak valid. Contoh: 081234567890');
-    markError('custPhone');
-    valid = false;
-  }
-
-  if (!data.orderType) {
-    showFieldError('orderTypeError', 'Pilih jenis pesanan terlebih dahulu.');
-    valid = false;
-  }
-
-  if (data.orderType === 'delivery' && !data.address) {
-    showFieldError('custAddressError', 'Alamat pengiriman wajib diisi untuk delivery.');
-    markError('custAddress');
-    valid = false;
-  }
-
-  if (!data.date) {
-    showFieldError('orderDateError', 'Tanggal pesanan wajib diisi.');
-    markError('orderDate');
-    valid = false;
-  } else {
-    const today = new Date().toISOString().split('T')[0];
-    if (data.date < today) {
-      showFieldError('orderDateError', 'Tanggal pesanan tidak boleh di masa lalu.');
-      markError('orderDate');
+  if (data.orderType === SERVICE.DELIVERY && data.deliveryMode === 'scheduled') {
+    const dateInput = document.getElementById('scheduledDate');
+    const timeInput = document.getElementById('scheduledTime');
+    if (!data.scheduledDate || !data.scheduledTime) {
+      fieldError('scheduledDateError', 'Tanggal dan waktu wajib diisi untuk pengiriman terjadwal.', 'scheduledDate');
+      valid = false;
+    } else if (data.scheduledDate < getLocalDate()) {
+      fieldError('scheduledDateError', 'Tanggal pengiriman tidak boleh di masa lalu.', 'scheduledDate');
+      valid = false;
+    } else if (data.scheduledDate === getLocalDate() && data.scheduledTime <= getLocalTime()) {
+      fieldError('scheduledTimeError', 'Pilih waktu setelah waktu sekarang.', 'scheduledTime');
       valid = false;
     }
+    if (dateInput) dateInput.min = getLocalDate();
+    if (timeInput && data.scheduledDate === getLocalDate()) timeInput.min = getLocalTime();
+    else if (timeInput) timeInput.removeAttribute('min');
   }
-
-  if (!data.time) {
-    showFieldError('orderTimeError', 'Waktu pesanan wajib diisi.');
-    markError('orderTime');
-    valid = false;
-  }
-
   return valid;
 }
 
-// Validasi cart: ketersediaan + minimum berdasarkan jenis pesanan
-// Dine-in : minimal 2 jenis menu berbeda (qty bebas)
-// Delivery: minimal 20 total qty dari semua item gabungan
-function validateCartAgainstProducts(orderType) {
-  const cart     = StorageService.getCart();
-  const products = getAllProducts();
-  const errors   = [];
-
-  if (!cart.length) {
-    errors.push('Keranjang kosong. Tambahkan menu terlebih dahulu.');
-    return errors;
+function fieldError(errorId, message, inputId) {
+  const error = document.getElementById(errorId);
+  if (error) {
+    error.textContent = message;
+    error.classList.remove('hidden');
   }
-
-  // Cek ketersediaan produk
-  for (const item of cart) {
-    const product = products.find(p => p.id === item.id);
-    if (!product || !product.available) {
-      errors.push(`"${item.name}" sudah tidak tersedia. Hapus dari keranjang sebelum checkout.`);
-    }
-  }
-
-  if (orderType === 'dine-in') {
-    // Minimal 2 jenis menu berbeda
-    if (cart.length < 2) {
-      errors.push(`Dine-in membutuhkan minimal 2 jenis menu berbeda. Saat ini hanya ada ${cart.length} jenis menu.`);
-    }
-  } else if (orderType === 'delivery') {
-    // Minimal 20 total pesanan (jumlah seluruh qty)
-    const totalQty = cart.reduce((s, i) => s + i.qty, 0);
-    if (totalQty < 20) {
-      errors.push(`Delivery membutuhkan minimal 20 total pesanan. Saat ini total ${totalQty} pesanan.`);
-    }
-  }
-
-  return errors;
+  if (inputId) document.getElementById(inputId)?.classList.add('form-control--error');
 }
 
-// Simpan pesanan ke LocalStorage
-function submitOrder(formData) {
-  const btn = document.getElementById('submitOrder');
-  if (btn) { btn.disabled = true; btn.textContent = 'Memproses…'; }
-
-  try {
-    const cart     = StorageService.getCart();
-    const products = getAllProducts();
-
-    // Snapshot item dengan harga terbaru
-    const items = cart.map(item => {
-      const product = products.find(p => p.id === item.id);
-      const price   = product ? product.price : item.price;
-      return {
-        productId:   item.id,
-        productName: item.name,
-        price,
-        quantity:    item.qty,
-        subtotal:    price * item.qty
-      };
-    });
-
-    const total = items.reduce((s, i) => s + i.subtotal, 0);
-
-    // Bangun objek order — alamat hanya untuk delivery
-    const orderPayload = {
-      customerName:  formData.customerName,
-      customerPhone: formData.customerPhone,
-      orderType:     formData.orderType,
-      date:          formData.date,
-      time:          formData.time,
-      note:          formData.note || null,
-      items,
-      total
-    };
-    if (formData.orderType === 'delivery') {
-      orderPayload.address = formData.address;
-    }
-
-    const order = createOrder(orderPayload, items);
-
-    // Berhasil — kosongkan cart dan tampilkan konfirmasi
-    StorageService.clearCart();
-    showSuccessState(order.id, formData.customerName, total);
-
-  } catch (err) {
-    console.error('Submit order:', err);
-    showToast('Terjadi kesalahan. Pesanan tidak tersimpan, coba lagi.', 'error');
-    if (btn) { btn.disabled = false; btn.textContent = 'Konfirmasi Pesanan'; }
+function clearFieldError(errorId, inputId) {
+  const error = document.getElementById(errorId);
+  if (error) {
+    error.textContent = '';
+    error.classList.add('hidden');
   }
-}
-
-// Tampilkan state sukses
-function showSuccessState(orderId, customerName, total) {
-  document.getElementById('checkoutLayout')?.classList.add('hidden');
-  document.getElementById('orderSuccess')?.classList.remove('hidden');
-
-  const idEl   = document.getElementById('successOrderId');
-  const nameEl = document.getElementById('successCustomerName');
-  const totEl  = document.getElementById('successTotal');
-
-  if (idEl)   idEl.textContent   = orderId;
-  if (nameEl) nameEl.textContent = customerName;
-  if (totEl)  totEl.textContent  = formatRupiah(total);
-
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-}
-
-// Error helpers
-function showFieldError(errorId, message) {
-  const el = document.getElementById(errorId);
-  if (!el) return;
-  el.textContent = message;
-  el.classList.remove('hidden');
-}
-
-function markError(inputId) {
-  const el = document.getElementById(inputId);
-  if (el) el.classList.add('form-control--error');
+  if (inputId) document.getElementById(inputId)?.classList.remove('form-control--error');
 }
 
 function clearAllErrors() {
@@ -348,22 +229,105 @@ function clearAllErrors() {
     el.textContent = '';
     el.classList.add('hidden');
   });
-  document.querySelectorAll('.form-control--error').forEach(el => {
-    el.classList.remove('form-control--error');
-  });
+  document.querySelectorAll('.form-control--error').forEach(el => el.classList.remove('form-control--error'));
 }
 
-// Toast
-function showToast(message, type = 'default') {
-  const container = document.getElementById('toastContainer');
-  if (!container) return;
-  const toast = document.createElement('div');
-  toast.className = `toast toast--${type}`;
-  toast.textContent = message;
-  container.appendChild(toast);
-  setTimeout(() => {
-    toast.style.opacity = '0';
-    toast.style.transition = 'opacity 0.3s ease';
-    setTimeout(() => toast.remove(), 300);
-  }, 3500);
+function showRuleAlert(message) {
+  const box = document.getElementById('checkoutRuleAlert');
+  const text = document.getElementById('checkoutRuleAlertText');
+  if (box && text) {
+    text.textContent = message;
+    box.classList.remove('hidden');
+  }
+}
+
+function updateRequirementWarning() {
+  const type = document.querySelector('input[name="orderType"]:checked')?.value || '';
+  const check = validateCart(type);
+  const submit = document.getElementById('submitOrder');
+  const box = document.getElementById('checkoutRuleAlert');
+  const text = document.getElementById('checkoutRuleAlertText');
+  if (check.errors.length) {
+    if (box && text) {
+      text.textContent = check.errors[0];
+      box.classList.remove('hidden');
+    }
+    if (submit) submit.disabled = true;
+  } else {
+    box?.classList.add('hidden');
+    if (text) text.textContent = '';
+    if (submit) submit.disabled = false;
+  }
+}
+
+function submitOrder(data) {
+  const button = document.getElementById('submitOrder');
+  submitting = true;
+  if (button) {
+    button.disabled = true;
+    button.textContent = 'Menyimpan pesanan…';
+  }
+
+  try {
+    const current = validateCart(data.orderType);
+    if (!current.valid) throw new Error(current.errors[0]);
+
+    const items = current.items.map(item => ({
+      productId: item.productId,
+      productName: item.product.name,
+      price: item.unitPrice,
+      quantity: item.quantity,
+      subtotal: item.subtotal
+    }));
+    const subtotal = items.reduce((sum, item) => sum + item.subtotal, 0);
+    const deliveryFee = data.orderType === SERVICE.DELIVERY ? APP_CONFIG.deliveryFee : 0;
+    const total = subtotal + deliveryFee;
+
+    const order = createOrder({
+      customerName: data.customerName,
+      customerPhone: data.customerPhone,
+      orderType: data.orderType,
+      address: data.orderType === SERVICE.DELIVERY ? data.address : null,
+      deliveryMode: data.orderType === SERVICE.DELIVERY ? data.deliveryMode : null,
+      scheduledFor: data.orderType === SERVICE.DELIVERY && data.deliveryMode === 'scheduled'
+        ? `${data.scheduledDate}T${data.scheduledTime}`
+        : null,
+      note: data.note || null,
+      items,
+      subtotal,
+      deliveryFee,
+      total
+    });
+
+    const cartCleared = StorageService.clearCart();
+    showSuccessState(order, cartCleared);
+  } catch (error) {
+    console.error('Checkout:', error);
+    showRuleAlert(error.message || 'Pesanan gagal disimpan. Silakan coba kembali.');
+    submitting = false;
+    if (button) {
+      button.disabled = false;
+      button.textContent = 'Buat Pesanan';
+    }
+  }
+}
+
+function showSuccessState(order, cartCleared) {
+  document.getElementById('checkoutLayout')?.classList.add('hidden');
+  document.getElementById('orderSuccess')?.classList.remove('hidden');
+  document.getElementById('successOrderId').textContent = order.id;
+  document.getElementById('successCustomerName').textContent = order.customerName;
+  document.getElementById('successTotal').textContent = formatRupiah(order.total);
+  const message = document.getElementById('successMessage');
+  if (message) message.textContent = cartCleared
+    ? 'Pesanan tersimpan dan menunggu pembayaran simulasi.'
+    : 'Pesanan tersimpan, tetapi keranjang belum dapat dibersihkan. Jangan buat pesanan yang sama lagi.';
+  updateCustomerCartCount();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function handleStorageChange(event) {
+  if (event.key !== 'catering_cart') return;
+  if (!StorageService.getCart().length) showEmptyState();
+  else renderSummary();
 }
