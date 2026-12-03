@@ -60,6 +60,7 @@ test('minimum delivery dihitung dari total porsi seluruh menu', () => {
 test('biaya delivery tetap Rp15.000 dan dine-in Rp0', () => {
   setup([{ id: 'P001', qty: 20 }]);
   assert.equal(getCartTotals('delivery').deliveryFee, 15000);
+  assert.equal(getCartTotals('delivery').total, 615000);
   assert.equal(getCartTotals('dine-in').deliveryFee, 0);
 });
 
@@ -83,4 +84,15 @@ test('pesanan gagal dibuat jika penyimpanan gagal', () => {
     original(key, value);
   };
   assert.throws(() => createOrder({ items: [{ productId: 'P001' }] }), /gagal disimpan/);
+});
+
+test('pesanan tersimpan dengan status pembayaran awal dan ID unik', () => {
+  setup();
+  const first = createOrder({ items: [{ productId: 'P001' }], total: 30000, status: 'Palsu' });
+  const second = createOrder({ items: [{ productId: 'P002' }], total: 8000 });
+  assert.notEqual(first.id, second.id);
+  assert.equal(first.status, 'Menunggu');
+  assert.equal(first.paymentStatus, 'Belum dibayar');
+  assert.equal(first.total, 30000);
+  assert.equal(StorageService.getOrders().length, 2);
 });
