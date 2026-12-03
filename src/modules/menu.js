@@ -1,7 +1,6 @@
 import $ from 'jquery';
 import { initNavbar, initPageTransitions } from '../interactions/jquery.js';
 import { ensureProducts, getAllProducts } from '../services/product-service.js';
-import { StorageService } from '../services/storage-service.js';
 import { formatRupiah } from '../utils/formatter.js';
 import { addCartItem, changeCartQuantity, getCart, getCartDetails, removeCartItem } from '../services/cart-service.js';
 import { initCustomerNavigation, updateCustomerCartCount } from '../components/customer-navigation.js';
