@@ -33,8 +33,11 @@ Tes Node mencakup:
 - Minimum delivery berdasarkan jumlah porsi.
 - Biaya delivery dan total.
 - Produk habis atau tidak ditemukan.
-- Penolakan kuantitas tidak valid.
+- Penolakan kuantitas dan total yang tidak aman secara numerik.
+- Validasi jadwal delivery: tanggal lampau, waktu lampau pada hari yang sama, waktu setelah sekarang, dan field wajib.
 - Kegagalan penyimpanan pesanan.
+- Status awal dan keunikan ID pesanan.
+- Validasi tanggal dan waktu pengiriman terjadwal.
 - Status awal dan keunikan ID pesanan.
 
 GitHub Actions menjalankan `npm ci`, `npm test`, dan `npm run build`.
