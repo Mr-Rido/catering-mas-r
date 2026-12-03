@@ -7,6 +7,7 @@ import { getCartTotals, validateCart } from '../services/cart-service.js';
 import { createOrder } from '../services/order-service.js';
 import { APP_CONFIG } from '../config.js';
 import { formatRupiah } from '../utils/formatter.js';
+import { getLocalDate, getLocalTime, validateScheduledDelivery } from '../utils/schedule-validator.js';
 
 const SERVICE = APP_CONFIG.serviceTypes;
 let submitting = false;
@@ -123,16 +124,6 @@ function setMinimumScheduleDate() {
   date.value = getLocalDate();
 }
 
-function getLocalDate() {
-  const now = new Date();
-  return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-}
-
-function getLocalTime() {
-  const now = new Date();
-  return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-}
-
 function bindForm() {
   document.getElementById('checkoutForm')?.addEventListener('submit', event => {
     event.preventDefault();
@@ -191,14 +182,13 @@ function validateForm(data) {
   if (data.orderType === SERVICE.DELIVERY && data.deliveryMode === 'scheduled') {
     const dateInput = document.getElementById('scheduledDate');
     const timeInput = document.getElementById('scheduledTime');
-    if (!data.scheduledDate || !data.scheduledTime) {
-      fieldError('scheduledDateError', 'Tanggal dan waktu wajib diisi untuk pengiriman terjadwal.', 'scheduledDate');
-      valid = false;
-    } else if (data.scheduledDate < getLocalDate()) {
-      fieldError('scheduledDateError', 'Tanggal pengiriman tidak boleh di masa lalu.', 'scheduledDate');
-      valid = false;
-    } else if (data.scheduledDate === getLocalDate() && data.scheduledTime <= getLocalTime()) {
-      fieldError('scheduledTimeError', 'Pilih waktu setelah waktu sekarang.', 'scheduledTime');
+    const scheduleError = validateScheduledDelivery(data.scheduledDate, data.scheduledTime);
+    if (scheduleError) {
+      const errorId = !data.scheduledDate || data.scheduledDate < getLocalDate()
+        ? 'scheduledDateError'
+        : 'scheduledTimeError';
+      const inputId = errorId === 'scheduledDateError' ? 'scheduledDate' : 'scheduledTime';
+      fieldError(errorId, scheduleError, inputId);
       valid = false;
     }
     if (dateInput) dateInput.min = getLocalDate();
