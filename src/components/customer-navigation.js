@@ -69,7 +69,8 @@ export function initCustomerNavigation(activePage) {
 }
 
 export function updateCustomerCartCount() {
-  const count = StorageService.getCart().reduce((total, item) => total + (Number(item.qty) || 0), 0);
+  const cart = StorageService.getCart();
+  const count = Array.isArray(cart) ? cart.reduce((total, item) => total + (Number(item.qty) || 0), 0) : 0;
   const header = document.getElementById('headerCartCount');
   const bottom = document.getElementById('bottomCartCount');
 
