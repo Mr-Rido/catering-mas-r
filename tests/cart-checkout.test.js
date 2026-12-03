@@ -91,7 +91,7 @@ test('pesanan tersimpan dengan status pembayaran awal dan ID unik', () => {
   const first = createOrder({ items: [{ productId: 'P001' }], total: 30000, status: 'Palsu' });
   const second = createOrder({ items: [{ productId: 'P002' }], total: 8000 });
   assert.notEqual(first.id, second.id);
-  assert.equal(first.status, 'Menunggu');
+  assert.equal(first.status, 'Menunggu pembayaran');
   assert.equal(first.paymentStatus, 'Belum dibayar');
   assert.equal(first.total, 30000);
   assert.equal(StorageService.getOrders().length, 2);
