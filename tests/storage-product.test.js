@@ -41,6 +41,15 @@ test('data JSON rusak terdeteksi dan tidak ditimpa oleh seed', () => {
   assert.equal(localStorage.getItem('catering_products'), '{broken json');
 });
 
+test('struktur JSON yang bukan array ditandai rusak dan tidak ditimpa', () => {
+  reset();
+  localStorage.setItem('catering_orders', JSON.stringify({ unexpected: true }));
+  assert.deepEqual(StorageService.getOrders(), []);
+  assert.equal(StorageService.hasReadError('orders'), true);
+  assert.equal(StorageService.saveOrders([]), false);
+  assert.equal(localStorage.getItem('catering_orders'), '{"unexpected":true}');
+});
+
 test('penyimpanan produk ditolak jika data lama tidak dapat dibaca', () => {
   reset();
   localStorage.setItem('catering_products', '{broken json');
