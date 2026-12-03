@@ -176,3 +176,209 @@
   .section { padding-block: var(--sp-10); }
   .section__header { margin-bottom: var(--sp-8); }
 }
+
+
+/* =========================================================
+   Responsive foundation overrides — redesign
+   Fokus: fluid layout, grid adaptif, hero editorial, admin.
+   ========================================================= */
+
+:root {
+  --content-gutter: clamp(1rem, 3.5vw, 2rem);
+}
+
+body {
+  overflow-x: clip;
+}
+
+.container {
+  width: min(100%, var(--container-max));
+}
+
+/* Tablet: layout mulai memanfaatkan ruang, tanpa memaksakan desktop */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .hero-ed {
+    grid-template-columns: minmax(0, 1.05fr) minmax(280px, 0.95fr);
+    min-height: 720px;
+  }
+
+  .hero-ed__content {
+    padding-left: var(--content-gutter);
+    padding-right: var(--sp-5);
+  }
+
+  .hero-ed__headline {
+    font-size: clamp(2.5rem, 5vw, 3.7rem);
+  }
+
+  .categories-grid,
+  #productGrid.products-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* HP dan tablet sempit */
+@media (max-width: 767px) {
+  .hero-ed {
+    display: flex;
+    flex-direction: column;
+    min-height: auto;
+    overflow: hidden;
+    padding-top: var(--navbar-height);
+  }
+
+  .hero-ed__content {
+    padding: clamp(2.5rem, 9vw, 4rem) var(--content-gutter) var(--sp-8);
+    gap: var(--sp-4);
+  }
+
+  .hero-ed__headline {
+    font-size: clamp(2.35rem, 9vw, 3.5rem);
+    line-height: 1.08;
+  }
+
+  .hero-ed__desc {
+    font-size: clamp(0.95rem, 3.5vw, 1.05rem);
+  }
+
+  .hero-ed__actions {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .hero-ed__actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .hero-ed__scroll-hint {
+    display: none;
+  }
+
+  .hero-ed__visual {
+    min-height: clamp(250px, 68vw, 420px);
+    margin: 0 var(--content-gutter) var(--sp-6);
+  }
+
+  .hero-ed__img-frame {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-lg);
+  }
+
+  .hero-ed__badge {
+    left: var(--sp-4);
+    bottom: var(--sp-4);
+  }
+
+  .hero-ed__accent {
+    right: calc(-1 * var(--content-gutter));
+    top: var(--sp-4);
+    bottom: var(--sp-4);
+  }
+
+  .categories-grid,
+  #productGrid.products-grid,
+  .products-grid,
+  .services-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(0.65rem, 2.5vw, 1rem);
+  }
+
+  .menu-controls {
+    align-items: stretch;
+  }
+
+  .menu-search {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+  }
+
+  .menu-filters {
+    width: 100%;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    padding-bottom: var(--sp-2);
+    scrollbar-width: thin;
+  }
+
+  .filter-btn {
+    flex: 0 0 auto;
+    min-height: 42px;
+  }
+
+  .cart-fab {
+    right: var(--sp-4);
+    bottom: var(--sp-4);
+    max-width: calc(100vw - 2rem);
+  }
+
+  .checkout-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .checkout-form-col,
+  .checkout-summary-col {
+    min-width: 0;
+  }
+
+  .admin-topbar__title {
+    font-size: clamp(1rem, 4vw, 1.25rem);
+  }
+
+  .admin-content {
+    padding: var(--content-gutter);
+  }
+
+  .table-wrapper {
+    max-width: 100%;
+  }
+}
+
+/* HP sangat kecil: hanya satu kolom jika dua kartu terlalu sempit */
+@media (max-width: 359px) {
+  .categories-grid,
+  #productGrid.products-grid,
+  .products-grid,
+  .services-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .navbar__wordmark {
+    font-size: 0.82rem;
+    letter-spacing: 0.1em;
+  }
+
+  .hero-ed__headline {
+    font-size: clamp(2.1rem, 11vw, 2.7rem);
+  }
+
+  .cart-fab__total {
+    display: none;
+  }
+}
+
+/* Desktop lebar: batasi panjang baris agar konten tetap nyaman */
+@media (min-width: 1440px) {
+  .container {
+    padding-inline: 2rem;
+  }
+
+  .hero-ed__content {
+    padding-right: clamp(2.5rem, 5vw, 5rem);
+  }
+}
+
+/* Kurangi animasi untuk pengguna yang memilih reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
