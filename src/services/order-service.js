@@ -1,10 +1,28 @@
 import { StorageService } from './storage-service.js';
 
-export const ORDER_STATUS = {
-  PENDING: 'Menunggu',
+export const ORDER_STATUS = Object.freeze({
+  AWAITING_PAYMENT: 'Menunggu pembayaran',
+  AWAITING_CONFIRMATION: 'Menunggu konfirmasi',
+  CONFIRMED: 'Dikonfirmasi',
   PROCESS: 'Diproses',
   DONE: 'Selesai',
+  REJECTED: 'Ditolak',
   CANCELLED: 'Dibatalkan'
+});
+
+export const PAYMENT_STATUS = Object.freeze({
+  UNPAID: 'Belum dibayar',
+  PAID: 'Berhasil (Simulasi)'
+});
+
+const STATUS_TRANSITIONS = {
+  [ORDER_STATUS.AWAITING_PAYMENT]: [ORDER_STATUS.CANCELLED],
+  [ORDER_STATUS.AWAITING_CONFIRMATION]: [ORDER_STATUS.CONFIRMED, ORDER_STATUS.REJECTED],
+  [ORDER_STATUS.CONFIRMED]: [ORDER_STATUS.PROCESS, ORDER_STATUS.CANCELLED],
+  [ORDER_STATUS.PROCESS]: [ORDER_STATUS.DONE],
+  [ORDER_STATUS.DONE]: [],
+  [ORDER_STATUS.REJECTED]: [],
+  [ORDER_STATUS.CANCELLED]: []
 };
 
 function generateOrderId(orders) {
@@ -19,6 +37,21 @@ function generateOrderId(orders) {
   return id;
 }
 
+function normalizeOrder(order) {
+  if (order.status !== 'Menunggu') return order;
+  return {
+    ...order,
+    status: order.paymentStatus === PAYMENT_STATUS.PAID
+      ? ORDER_STATUS.AWAITING_CONFIRMATION
+      : ORDER_STATUS.AWAITING_PAYMENT
+  };
+}
+
+function saveUpdatedOrder(orders, index, changes) {
+  orders[index] = { ...orders[index], ...changes, updatedAt: new Date().toISOString() };
+  return StorageService.saveOrders(orders);
+}
+
 export function createOrder(payload) {
   if (!payload || !Array.isArray(payload.items) || !payload.items.length) {
     throw new TypeError('Data pesanan tidak lengkap.');
@@ -30,8 +63,10 @@ export function createOrder(payload) {
   const order = {
     ...payload,
     id: generateOrderId(orders),
-    status: ORDER_STATUS.PENDING,
-    paymentStatus: 'Belum dibayar',
+    status: ORDER_STATUS.AWAITING_PAYMENT,
+    paymentStatus: PAYMENT_STATUS.UNPAID,
+    paymentMethod: null,
+    paidAt: null,
     createdAt: new Date().toISOString()
   };
 
@@ -43,17 +78,46 @@ export function createOrder(payload) {
 
 export function getAllOrders() {
   const orders = StorageService.getOrders();
-  return Array.isArray(orders) ? orders : [];
+  return Array.isArray(orders) ? orders.map(normalizeOrder) : [];
 }
 
 export function getOrderById(id) {
   return getAllOrders().find(order => order.id === id) || null;
 }
 
-export function updateOrderStatus(orderId, status) {
-  const orders = getAllOrders();
+export function payOrder(orderId) {
+  const orders = StorageService.getOrders();
+  if (!Array.isArray(orders)) return false;
   const index = orders.findIndex(order => order.id === orderId);
   if (index === -1) return false;
-  orders[index] = { ...orders[index], status, updatedAt: new Date().toISOString() };
-  return StorageService.saveOrders(orders);
+
+  const order = normalizeOrder(orders[index]);
+  if (order.status !== ORDER_STATUS.AWAITING_PAYMENT || order.paymentStatus !== PAYMENT_STATUS.UNPAID) {
+    return false;
+  }
+
+  return saveUpdatedOrder(orders, index, {
+    paymentStatus: PAYMENT_STATUS.PAID,
+    paymentMethod: 'Simulasi',
+    paidAt: new Date().toISOString(),
+    status: ORDER_STATUS.AWAITING_CONFIRMATION
+  });
+}
+
+export function getAllowedNextStatuses(order) {
+  const current = normalizeOrder(order);
+  return STATUS_TRANSITIONS[current.status] || [];
+}
+
+export function updateOrderStatus(orderId, status) {
+  const orders = StorageService.getOrders();
+  if (!Array.isArray(orders)) return false;
+  const index = orders.findIndex(order => order.id === orderId);
+  if (index === -1) return false;
+
+  const current = normalizeOrder(orders[index]);
+  if (!getAllowedNextStatuses(current).includes(status)) return false;
+  if (current.status === ORDER_STATUS.AWAITING_CONFIRMATION && current.paymentStatus !== PAYMENT_STATUS.PAID) return false;
+
+  return saveUpdatedOrder(orders, index, { status });
 }
