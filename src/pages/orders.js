@@ -5,6 +5,8 @@ import {
 } from '../services/order-service.js';
 import { formatRupiah } from '../utils/formatter.js';
 
+let activeTrackedOrderId = null;
+
 document.addEventListener('DOMContentLoaded', init);
 
 function init() {
@@ -14,7 +16,14 @@ function init() {
   document.getElementById('trackOrderForm')?.addEventListener('submit', trackOrder);
   document.getElementById('orderHistoryList')?.addEventListener('click', handleHistoryAction);
   renderOrderHistory();
-  window.addEventListener('storage', renderOrderHistory);
+  window.addEventListener('storage', event => {
+    if (event.key !== 'catering_orders') return;
+    renderOrderHistory();
+    if (activeTrackedOrderId) {
+      const latest = getOrderById(activeTrackedOrderId);
+      if (latest) showTrackedOrder(latest);
+    }
+  });
 }
 
 function escapeHtml(value) {
@@ -127,6 +136,7 @@ function setFeedback(message) {
 }
 
 function showTrackedOrder(order) {
+  activeTrackedOrderId = order?.id || null;
   const panel = document.getElementById('trackedOrder');
   if (!panel || !order) return;
 
