@@ -28,11 +28,11 @@ export function createOrder(payload) {
   if (!Array.isArray(orders)) throw new Error('Data pesanan tidak dapat dibaca.');
 
   const order = {
+    ...payload,
     id: generateOrderId(orders),
     status: ORDER_STATUS.PENDING,
     paymentStatus: 'Belum dibayar',
-    createdAt: new Date().toISOString(),
-    ...payload
+    createdAt: new Date().toISOString()
   };
 
   if (!StorageService.saveOrders([...orders, order])) {
