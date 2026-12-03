@@ -1,76 +1,43 @@
-# Implementasi Tahap 6 — Quality Assurance
+# Implementasi Tahap 6 — Dashboard dan Pengelolaan Admin
 
 ## Cakupan
 
-Tahap ini memperkuat validasi data, penanganan LocalStorage, dan keamanan output dinamis pada dashboard admin. Pengujian otomatis dijalankan melalui Node.js test runner dan production build Vite.
+Tahap ini menyediakan pengelolaan katalog dan transaksi dari dashboard admin. Data disimpan pada LocalStorage browser sesuai batasan arsitektur proyek.
 
-## Perbaikan
+## Pengelolaan produk
 
-- Data LocalStorage dengan JSON rusak atau struktur koleksi yang tidak sesuai tidak lagi dianggap sebagai data kosong yang aman untuk ditimpa.
-- Penulisan ke koleksi yang sudah terdeteksi rusak ditolak agar data lama tidak tertimpa otomatis.
-- Pembuatan pesanan dan perubahan keranjang memeriksa kondisi kerusakan data sebelum menyimpan.
-- Penyimpanan produk memvalidasi ID, nama, kategori, harga bilangan bulat aman, dan deskripsi.
-- Operasi tambah/edit/hapus produk memeriksa kegagalan penyimpanan dan memberikan umpan balik.
-- Output data produk dan pesanan pada dashboard admin di-escape sebelum dimasukkan ke HTML.
-- Sumber gambar admin dibatasi ke URL HTTP(S) atau path relatif/lokal yang didukung.
-- Validasi harga di formulir admin menggunakan Number dan Number.isSafeInteger, bukan parseInt yang dapat memotong angka desimal.
-- Pesan berhasil edit/tambah menu menggunakan status operasi sebelum modal ditutup.
+- Tambah dan edit produk dengan validasi nama, kategori, harga, dan deskripsi.
+- Aktifkan/nonaktifkan ketersediaan produk.
+- Hapus produk yang belum memiliki riwayat secara permanen dari katalog.
+- Produk yang sudah muncul dalam pesanan dinonaktifkan dan disembunyikan agar riwayat transaksi tetap utuh.
 
-## Pengujian otomatis
+## Pengelolaan kategori
 
-Workflow GitHub Actions menjalankan:
-1. `npm ci`
-2. `npm test`
-3. `npm run build`
+- Tambah, ubah nama, dan hapus kategori.
+- Kategori disimpan pada koleksi LocalStorage terpisah dan digunakan bersama oleh form admin serta filter katalog customer.
+- Perubahan nama kategori ikut memperbarui kategori pada produk yang terkait.
+- Kategori yang masih digunakan produk tidak dapat dihapus.
+- Sistem mempertahankan minimal satu kategori dan menolak nama kosong, terlalu panjang, atau duplikat.
+- Kategori awal Makanan dan Minuman dibuat otomatis untuk instalasi baru; kategori dari katalog lama dimigrasikan berdasarkan data produk yang tersimpan.
 
-Tes yang dicakup:
-- Validasi keranjang dan checkout.
-- Validasi jadwal delivery.
-- Pembayaran simulasi dan transisi status pesanan.
-- Penolakan konfirmasi pesanan yang belum dibayar.
-- Penanganan JSON LocalStorage yang rusak.
-- Penanganan struktur koleksi LocalStorage yang tidak sesuai.
-- Penolakan penyimpanan ketika data lama rusak.
-- Validasi data produk, kegagalan tulis, dan soft delete.
+## Pengelolaan pesanan
 
-## Checklist pengujian manual
+- Dashboard menampilkan daftar pesanan terbaru dan filter berdasarkan status.
+- Detail pesanan menampilkan pelanggan, jenis pesanan, alamat delivery bila ada, item, nilai transaksi, dan status pembayaran.
+- Admin dapat mengonfirmasi atau menolak pesanan yang sudah dibayar.
+- Status berikutnya dibatasi oleh aturan transisi dari layanan pesanan; status pembayaran tetap terpisah dari status pesanan.
+- Pesanan yang belum dibayar tidak dapat dikonfirmasi.
 
-Pengujian visual dan interaksi pada browser nyata masih perlu dilakukan. Gunakan data uji, bukan data pelanggan sungguhan.
+## Ekspor data
 
-### Alur pelanggan
-- [ ] Home terbuka dan semua tautan navigasi menuju halaman yang benar.
-- [ ] Menu dapat dicari dan difilter.
-- [ ] Produk dapat ditambahkan, jumlah diubah, dan dihapus dari keranjang.
-- [ ] Dine-in menolak jumlah di bawah 2 porsi.
-- [ ] Delivery menolak jumlah di bawah 20 porsi.
-- [ ] Delivery menambahkan biaya tetap Rp15.000.
-- [ ] Alamat hanya diwajibkan untuk delivery.
-- [ ] Delivery segera tidak meminta tanggal/jam; jadwal terencana menolak waktu lampau.
-- [ ] Pesanan tersimpan dengan status Menunggu pembayaran.
-- [ ] Pembayaran simulasi hanya dapat dilakukan sekali.
-- [ ] Riwayat menampilkan pesanan, detail, dan status terbaru.
-- [ ] Pelacakan memerlukan ID pesanan dan nomor telepon yang sesuai.
-
-### Alur admin
-- [ ] Produk dapat ditambah, diedit, dinonaktifkan, dan dihapus.
-- [ ] Input kosong, harga desimal, harga kurang dari Rp1.000, dan teks terlalu panjang ditolak.
-- [ ] Admin melihat status pembayaran dan status pesanan secara terpisah.
-- [ ] Admin tidak dapat mengonfirmasi pesanan yang belum dibayar.
-- [ ] Perubahan status hanya mengikuti alur yang diizinkan.
-- [ ] Perubahan pada admin diperbarui pada halaman pelanggan di tab browser lain.
-
-### Responsivitas dan aksesibilitas
-- [ ] Periksa lebar 320, 360, 390, 768, 1024, dan 1440 piksel.
-- [ ] Tidak ada horizontal overflow yang tidak disengaja.
-- [ ] Navigasi mobile dapat dibuka dan ditutup.
-- [ ] Modal dapat ditutup dengan tombol tutup, area luar, dan Escape.
-- [ ] Form dapat digunakan dengan keyboard dan label terbaca.
-- [ ] Tabel admin dapat diakses pada layar sempit.
+- Ekspor katalog produk ke CSV.
+- Ekspor seluruh pesanan ke CSV, termasuk data pelanggan, jenis pesanan, status, nilai transaksi, dan ringkasan item.
+- File menggunakan UTF-8 BOM agar lebih mudah dibaca aplikasi spreadsheet.
+- Nilai teks yang berpotensi ditafsirkan sebagai formula spreadsheet diberi awalan aman untuk mengurangi risiko CSV formula injection.
 
 ## Batasan
 
-- Tes otomatis tidak menjalankan browser sungguhan dan tidak membuktikan seluruh tampilan responsif.
-- Admin belum memiliki autentikasi server. Halaman admin adalah fitur demonstrasi, bukan panel produksi yang aman untuk data nyata.
-- LocalStorage bukan database bersama. Data hanya berlaku pada browser dan origin yang sama.
-- Data rusak sengaja tidak ditimpa otomatis. Pemulihan data memerlukan pemeriksaan manual atau penghapusan data browser secara sadar.
-- Aplikasi belum menjalani penetration test atau audit keamanan independen.
+- Data LocalStorage hanya tersedia pada browser dan origin yang sama; tidak tersinkron antarperangkat.
+- Dashboard admin belum memiliki autentikasi server. Fitur admin masih untuk demonstrasi, bukan pengelolaan transaksi produksi.
+- Ekspor hanya menghasilkan file CSV lokal; tidak ada pengiriman otomatis ke email atau penyimpanan cloud.
+- Tahap ini tidak melakukan merge ke branch main atau deployment.
