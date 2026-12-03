@@ -505,6 +505,11 @@ function renderCategoryTable() {
 }
 
 function initExports() {
+  document.getElementById('exportCategoriesBtn')?.addEventListener('click', () => {
+    const products = getAllProducts();
+    const categories = getCategories();
+    downloadCsv('catering-mas-r-kategori.csv', ['ID Kategori','Nama Kategori','Jumlah Produk'], categories.map(category => [category.id, category.name, products.filter(product => String(product.category || '').toLocaleLowerCase('id') === category.name.toLocaleLowerCase('id')).length]));
+  });
   document.getElementById('exportProductsBtn')?.addEventListener('click', () => {
     const products = getAllProducts();
     downloadCsv('catering-mas-r-produk.csv', ['ID Produk','Nama Produk','Kategori','Harga','Deskripsi','Tersedia'], products.map(product => [product.id, product.name, product.category, product.price, product.description, product.available ? 'Ya' : 'Tidak']));
