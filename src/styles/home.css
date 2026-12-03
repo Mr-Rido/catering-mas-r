@@ -513,3 +513,15 @@
 @media (max-width: 359px) {
   .categories-grid { grid-template-columns: 1fr; }
 }
+
+.categories-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 900px;
+  margin-inline: auto;
+}
+
+@media (max-width: 359px) {
+  .categories-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
