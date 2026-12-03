@@ -1,10 +1,12 @@
 import { StorageService } from './storage-service.js';
 import { SEED_PRODUCTS } from '../data/products.js';
+import { ensureCategories, getCategories } from './category-service.js';
 
 export function ensureProducts() {
   if (StorageService.hasReadError('products')) {
     throw new Error('Data menu di browser rusak dan tidak dapat dibaca. Data lama tidak ditimpa otomatis.');
   }
+  ensureCategories();
   return StorageService.seedProducts(SEED_PRODUCTS);
 }
 
@@ -26,7 +28,9 @@ export function saveProduct(product) {
   if (typeof product.name !== 'string' || !product.name.trim() || product.name.length > 100) {
     throw new TypeError('Nama menu wajib diisi dan maksimal 100 karakter.');
   }
-  if (!['makanan', 'minuman'].includes(product.category)) throw new TypeError('Kategori menu tidak valid.');
+  if (typeof product.category !== 'string' || !getCategories().some(category => category.name.toLocaleLowerCase('id') === product.category.toLocaleLowerCase('id'))) {
+    throw new TypeError('Kategori menu tidak valid.');
+  }
   if (!Number.isSafeInteger(product.price) || product.price < 1000) throw new TypeError('Harga menu minimal Rp1.000.');
   if (typeof product.description !== 'string' || !product.description.trim() || product.description.length > 500) {
     throw new TypeError('Deskripsi menu wajib diisi dan maksimal 500 karakter.');
