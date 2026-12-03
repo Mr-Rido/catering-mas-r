@@ -97,32 +97,26 @@
                   <span class="form-error hidden" id="custAddressError"></span>
                 </div>
 
-                <div class="form-group hidden" id="deliveryScheduleGroup">
+                <div class="form-group hidden" id="dineInScheduleGroup">
                   <fieldset>
-                    <legend class="form-label form-label--required">Waktu Pengiriman</legend>
-                    <div class="radio-group">
-                      <label class="radio-option">
-                        <input type="radio" name="deliveryMode" value="asap" checked />
-                        <span>Secepatnya (sesuai ketersediaan)</span>
-                      </label>
-                      <label class="radio-option">
-                        <input type="radio" name="deliveryMode" value="scheduled" />
-                        <span>Jadwalkan pengiriman</span>
-                      </label>
+                    <legend class="form-label form-label--required">Jadwal Kedatangan Dine-in</legend>
+                    <p class="form-help">Tanggal hanya tersedia untuk hari ini. Pilih jam kedatangan setelah waktu sekarang.</p>
+                    <div class="schedule-fields">
+                      <div class="form-group">
+                        <label for="dineInDate" class="form-label form-label--required">Tanggal kedatangan</label>
+                        <input type="date" id="dineInDate" name="dineInDate" class="form-control" required />
+                        <span class="form-error hidden" id="dineInDateError"></span>
+                      </div>
+                      <div class="form-group">
+                        <label for="dineInTime" class="form-label form-label--required">Jam kedatangan</label>
+                        <input type="time" id="dineInTime" name="dineInTime" class="form-control" required />
+                        <span class="form-error hidden" id="dineInTimeError"></span>
+                      </div>
                     </div>
                   </fieldset>
-                  <div class="schedule-fields hidden" id="scheduleFields">
-                    <div class="form-group">
-                      <label for="scheduledDate" class="form-label form-label--required">Tanggal pengiriman</label>
-                      <input type="date" id="scheduledDate" name="scheduledDate" class="form-control" />
-                      <span class="form-error hidden" id="scheduledDateError"></span>
-                    </div>
-                    <div class="form-group">
-                      <label for="scheduledTime" class="form-label form-label--required">Waktu pengiriman</label>
-                      <input type="time" id="scheduledTime" name="scheduledTime" class="form-control" />
-                      <span class="form-error hidden" id="scheduledTimeError"></span>
-                    </div>
-                  </div>
+                </div>
+                <div class="form-group hidden" id="deliveryScheduleGroup">
+                  <p class="form-help">Estimasi pengantaran otomatis sekitar 3 jam setelah pesanan dibuat. Admin dapat menyesuaikan estimasi jika diperlukan.</p>
                 </div>
 
                 <!-- Catatan -->
