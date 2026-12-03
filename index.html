@@ -15,39 +15,13 @@
   <link rel="stylesheet" href="./src/styles/main.css" />
   <link rel="stylesheet" href="./src/styles/responsive.css" />
   <link rel="stylesheet" href="./src/styles/home.css" />
+  <link rel="stylesheet" href="./src/styles/navigation.css" />
 </head>
 <body>
 
   <!-- Navbar -->
-  <nav class="navbar" id="navbar" role="navigation" aria-label="Navigasi utama">
-    <div class="container navbar__inner">
+  <div id="customerNavigation"></div>
 
-      <!-- Wordmark -->
-      <a href="./index.html" class="navbar__brand" aria-label="Catering Mas R beranda">
-        <span class="navbar__wordmark">CATERING MAS R</span><span class="navbar__dot" aria-hidden="true">.</span>
-      </a>
-
-      <!-- Mobile toggle -->
-      <button class="navbar__toggle" id="navToggle"
-              aria-label="Buka menu navigasi"
-              aria-expanded="false"
-              aria-controls="navMenu">
-        <span class="toggle-bar" aria-hidden="true"></span>
-        <span class="toggle-bar" aria-hidden="true"></span>
-        <span class="toggle-bar" aria-hidden="true"></span>
-      </button>
-
-      <!-- Menu -->
-      <div class="navbar__menu" id="navMenu" role="menu">
-        <ul class="navbar__list">
-          <li role="none"><a href="./index.html"       class="navbar__link"        role="menuitem">Home</a></li>
-          <li role="none"><a href="./menu.html"        class="navbar__link"        role="menuitem">Menu</a></li>
-          <li role="none"><a href="./index.html#about" class="navbar__link"        role="menuitem">Tentang Kami</a></li>
-        </ul>
-        <a href="./menu.html" class="btn btn--gold btn--sm navbar__cta">Pesan Sekarang</a>
-      </div>
-    </div>
-  </nav>
 
   <main>
 
@@ -70,8 +44,8 @@
         </p>
 
         <div class="hero-ed__actions">
-          <a href="./menu.html" class="btn btn--primary btn--lg">Explore Our Menu</a>
-          <a href="#about"      class="btn btn--outline btn--lg">Learn More</a>
+          <a href="./menu.html" class="btn btn--primary btn--lg">Lihat Menu</a>
+          <a href="#about"      class="btn btn--outline btn--lg">Tentang Kami</a>
         </div>
 
         <div class="hero-ed__scroll-hint" aria-hidden="true">
@@ -235,8 +209,8 @@
 
           <div class="step-card">
             <div class="step-card__number" aria-hidden="true">2</div>
-            <h3 class="step-card__title">Add to Cart</h3>
-            <p class="step-card__desc">Pilih menu dan tentukan jumlah porsi. Dine-in minimal 2 jenis menu berbeda, Delivery minimal 20 total porsi.</p>
+            <h3 class="step-card__title">Tambah ke Keranjang</h3>
+            <p class="step-card__desc">Pilih menu dan tentukan jumlah porsi. Dine-in minimal 2 porsi total, sedangkan delivery minimal 20 porsi total.</p>
           </div>
 
           <div class="step-card">
@@ -247,8 +221,8 @@
 
           <div class="step-card">
             <div class="step-card__number" aria-hidden="true">4</div>
-            <h3 class="step-card__title">Order Confirmation</h3>
-            <p class="step-card__desc">Pesanan Anda diterima dan segera diproses oleh tim kami dengan tepat waktu.</p>
+            <h3 class="step-card__title">Konfirmasi Pesanan</h3>
+            <p class="step-card__desc">Pesanan Anda akan diproses setelah dikonfirmasi oleh admin.</p>
           </div>
         </div>
 
@@ -261,7 +235,7 @@
   </main>
 
   <!-- Footer -->
-  <footer class="footer" role="contentinfo">
+  <footer class="footer" id="contact" role="contentinfo">
     <div class="container">
       <div class="footer__grid">
         <div>
