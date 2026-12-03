@@ -195,12 +195,22 @@ function deleteProduct(id) {
     if (!confirm(`"${product.name}" memiliki riwayat pesanan. Produk akan dinonaktifkan dan disembunyikan dari katalog (tidak dihapus permanen). Lanjutkan?`)) return;
     product.available = false;
     product.deleted   = true;
-    saveProduct(product);
-    showToast(`${product.name} dinonaktifkan dan disembunyikan`, 'warning');
+    try {
+      saveProduct(product);
+      showToast(`${product.name} dinonaktifkan dan disembunyikan`, 'warning');
+    } catch (error) {
+      showToast(error.message || 'Menu gagal dihapus.', 'error');
+      return;
+    }
   } else {
     if (!confirm(`Hapus "${product.name}" secara permanen? Tindakan ini tidak dapat dibatalkan.`)) return;
-    softDeleteProduct(id);
-    showToast(`${product.name} dihapus`, 'success');
+    try {
+      softDeleteProduct(id);
+      showToast(`${product.name} dihapus`, 'success');
+    } catch (error) {
+      showToast(error.message || 'Menu gagal dihapus.', 'error');
+      return;
+    }
   }
 
   refreshAll();
@@ -280,27 +290,27 @@ function onProductFormSubmit(e) {
 
   const name      = document.getElementById('productName').value.trim();
   const category  = document.getElementById('productCategory').value;
-  const price     = parseInt(document.getElementById('productPrice').value, 10);
+  const price     = Number(document.getElementById('productPrice').value);
   const desc      = document.getElementById('productDesc').value.trim();
   const image     = document.getElementById('productImage').value.trim();
   const available = document.getElementById('productAvailable').checked;
 
   let valid = true;
 
-  if (!name) {
-    showFormError('productNameError', 'productName', 'Nama menu wajib diisi.');
+  if (!name || name.length > 100) {
+    showFormError('productNameError', 'productName', 'Nama menu wajib diisi dan maksimal 100 karakter.');
     valid = false;
   }
   if (!category) {
     showFormError('productCategoryError', 'productCategory', 'Kategori wajib dipilih.');
     valid = false;
   }
-  if (!price || price < 1000) {
-    showFormError('productPriceError', 'productPrice', 'Harga minimal Rp 1.000.');
+  if (!Number.isSafeInteger(price) || price < 1000) {
+    showFormError('productPriceError', 'productPrice', 'Harga harus berupa bilangan bulat minimal Rp 1.000.');
     valid = false;
   }
-  if (!desc) {
-    showFormError('productDescError', 'productDesc', 'Deskripsi wajib diisi.');
+  if (!desc || desc.length > 500) {
+    showFormError('productDescError', 'productDesc', 'Deskripsi wajib diisi dan maksimal 500 karakter.');
     valid = false;
   }
 
