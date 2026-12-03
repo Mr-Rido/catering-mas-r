@@ -94,10 +94,10 @@ function bindServiceOptions() {
       document.getElementById('dineInScheduleGroup')?.classList.toggle('hidden', delivery);
       if (!delivery) {
         document.getElementById('custAddress').value = '';
-        document.getElementById('scheduledDate').value = '';
-        document.getElementById('scheduledTime').value = '';
+        document.getElementById('dineInDate').value = getLocalDate();
+        document.getElementById('dineInTime').value = '';
       } else {
-        document.getElementById('dineInDate').value = '';
+        document.getElementById('dineInDate').value = getLocalDate();
         document.getElementById('dineInTime').value = '';
       }
       renderSummary();
