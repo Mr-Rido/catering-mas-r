@@ -22,6 +22,9 @@ document.addEventListener('DOMContentLoaded', () => {
   initOrderModal();
   initOrderFilter();
   refreshAll();
+  window.addEventListener('storage', event => {
+    if (event.key === 'catering_orders') refreshAll();
+  });
 });
 
 function refreshAll() {
