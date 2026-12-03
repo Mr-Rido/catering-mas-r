@@ -56,3 +56,10 @@ test('nama kategori kosong dan terlalu panjang ditolak', () => {
   assert.throws(() => saveCategory('   '), /wajib diisi/);
   assert.throws(() => saveCategory('K'.repeat(41)), /maksimal 40/);
 });
+
+test('kategori terakhir tidak dapat dihapus', () => {
+  reset();
+  const categories = getCategories();
+  for (const category of categories) deleteCategory(category.id);
+  assert.throws(() => deleteCategory(getCategories()[0].id), /Minimal harus ada satu kategori/);
+});
