@@ -1,6 +1,7 @@
 import $ from 'jquery';
 import { initNavbar, initPageTransitions } from '../interactions/jquery.js';
 import { ensureProducts, getAllProducts } from '../services/product-service.js';
+import { getCategories } from '../services/category-service.js';
 import { formatRupiah } from '../utils/formatter.js';
 import { addCartItem, changeCartQuantity, getCart, getCartDetails, removeCartItem } from '../services/cart-service.js';
 import { initCustomerNavigation, updateCustomerCartCount } from '../components/customer-navigation.js';
@@ -14,6 +15,7 @@ let searchQuery  = '';
 document.addEventListener('DOMContentLoaded', () => {
   ensureProducts();
   allProducts = getAllProducts();
+  renderCategoryFilters();
 
   initCustomerNavigation('menu');
   initPageTransitions();
@@ -47,6 +49,15 @@ function initSearch() {
   });
 }
 
+function renderCategoryFilters() {
+  const container = document.querySelector('.menu-filters');
+  if (!container) return;
+  const categories = getCategories();
+  container.innerHTML = [
+    '<button class="filter-btn active" data-filter="all">Semua</button>',
+    ...categories.map(category => `<button class="filter-btn" data-filter="${escapeHtml(category.name.toLocaleLowerCase('id'))}">${escapeHtml(category.name)}</button>`)
+  ].join('');
+}
 function initFilters() {
   $('.filter-btn').on('click', function () {
     $('.filter-btn').removeClass('active');
