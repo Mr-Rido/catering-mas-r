@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Lihat pesanan Catering Mas R.">
+  <meta name="description" content="Riwayat dan pelacakan pesanan Catering Mas R.">
   <title>Pesanan Saya — Catering Mas R</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -11,23 +11,55 @@
   <link rel="stylesheet" href="./src/styles/main.css">
   <link rel="stylesheet" href="./src/styles/responsive.css">
   <link rel="stylesheet" href="./src/styles/navigation.css">
+  <link rel="stylesheet" href="./src/styles/orders.css">
 </head>
 <body>
   <div id="customerNavigation"></div>
-  <main class="orders-placeholder">
-    <section class="page-header">
+  <main>
+    <header class="page-header">
       <div class="container">
         <h1 class="page-header__title">Pesanan Saya</h1>
-        <p class="page-header__subtitle">Lihat perkembangan dan riwayat pesanan Anda.</p>
+        <p class="page-header__subtitle">Periksa pembayaran, riwayat, dan perkembangan pesanan Anda.</p>
       </div>
-    </section>
-    <section class="section section--white">
+    </header>
+
+    <section class="section section--white orders-page">
       <div class="container">
-        <div class="orders-placeholder__card">
-          <h2>Riwayat pesanan segera tersedia</h2>
-          <p>Fitur riwayat dan pelacakan pesanan akan diaktifkan setelah alur checkout dan transaksi selesai dibangun.</p>
-          <a href="./menu.html" class="btn btn--primary">Jelajahi Menu</a>
-        </div>
+        <section class="orders-track" aria-labelledby="trackTitle">
+          <div>
+            <p class="orders-eyebrow">Pelacakan pesanan</p>
+            <h2 id="trackTitle">Cari pesanan</h2>
+            <p>Masukkan nomor pesanan dan nomor telepon yang digunakan saat checkout.</p>
+          </div>
+          <form id="trackOrderForm" class="orders-track__form">
+            <label for="trackOrderId">Nomor pesanan</label>
+            <input id="trackOrderId" name="orderId" type="text" placeholder="ORD-20261203-XXXXXXXX" required autocomplete="off">
+            <label for="trackPhone">Nomor telepon</label>
+            <input id="trackPhone" name="phone" type="tel" placeholder="Nomor telepon saat checkout" required autocomplete="tel">
+            <button class="btn btn--primary" type="submit">Lacak Pesanan</button>
+          </form>
+          <p class="orders-feedback hidden" id="trackFeedback" role="status"></p>
+        </section>
+
+        <section class="orders-detail hidden" id="trackedOrder" aria-live="polite"></section>
+
+        <section class="orders-history" aria-labelledby="historyTitle">
+          <div class="orders-section-heading">
+            <div>
+              <p class="orders-eyebrow">Aktivitas Anda</p>
+              <h2 id="historyTitle">Riwayat pesanan</h2>
+            </div>
+            <a href="./menu.html" class="btn btn--outline btn--sm">Pesan Menu</a>
+          </div>
+          <div id="orderHistoryList" class="orders-list"></div>
+          <div id="ordersEmpty" class="orders-empty hidden">
+            <h3>Belum ada pesanan</h3>
+            <p>Pesanan yang dibuat dari browser ini akan muncul di halaman ini.</p>
+            <a href="./menu.html" class="btn btn--primary">Jelajahi Menu</a>
+          </div>
+        </section>
+
+        <p class="orders-disclaimer">Catatan: proyek ini menggunakan LocalStorage. Riwayat hanya tersedia pada browser dan perangkat yang sama. Ini merupakan sistem demonstrasi tanpa akun pelanggan, server bersama, atau pembayaran sungguhan.</p>
       </div>
     </section>
   </main>
