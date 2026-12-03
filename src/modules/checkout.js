@@ -106,10 +106,6 @@ function bindServiceOptions() {
 }
 
 function setMinimumScheduleDate() {
-  const date = document.getElementById('scheduledDate');
-  if (!date) return;
-  date.min = getLocalDate();
-  date.value = getLocalDate();
   const dineDate = document.getElementById('dineInDate');
   const dineTime = document.getElementById('dineInTime');
   if (dineDate) { dineDate.min = getLocalDate(); dineDate.max = getLocalDate(); dineDate.value = getLocalDate(); }
@@ -141,9 +137,7 @@ function collectFormData() {
     customerPhone: document.getElementById('custPhone').value.trim().replace(/[\s-]/g, ''),
     orderType: checked('orderType'),
     address: document.getElementById('custAddress').value.trim(),
-    deliveryMode: checked('deliveryMode') || 'asap',
-    scheduledDate: document.getElementById('scheduledDate').value,
-    scheduledTime: document.getElementById('scheduledTime').value,
+    deliveryMode: 'asap',
     dineInDate: document.getElementById('dineInDate').value,
     dineInTime: document.getElementById('dineInTime').value,
     note: document.getElementById('orderNote').value.trim()
