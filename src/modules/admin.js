@@ -3,7 +3,10 @@ import {
   ensureProducts, getAllProducts, getProductById,
   saveProduct, softDeleteProduct, generateId
 } from '../services/product-service.js';
-import { getAllOrders, getOrderById, updateOrderStatus, ORDER_STATUS } from '../services/order-service.js';
+import {
+  getAllOrders, getOrderById, getAllowedNextStatuses,
+  updateOrderStatus, ORDER_STATUS, PAYMENT_STATUS
+} from '../services/order-service.js';
 import { formatRupiah, formatDate } from '../utils/formatter.js';
 
 // ─── State ─────────────────────────────────────────────────────
@@ -74,7 +77,9 @@ function updateStats() {
   setText('statTotalMenu',     products.length);
   setText('statActiveMenu',    products.filter(p => p.available).length);
   setText('statTotalOrders',   orders.length);
-  setText('statPendingOrders', orders.filter(o => o.status === ORDER_STATUS.PENDING).length);
+  setText('statPendingOrders', orders.filter(o =>
+    [ORDER_STATUS.AWAITING_PAYMENT, ORDER_STATUS.AWAITING_CONFIRMATION].includes(o.status)
+  ).length);
 }
 
 function setText(id, val) {
@@ -132,6 +137,7 @@ function renderProductTable() {
   `).join('');
 
   // Event delegation untuk tabel produk
+  tbody.removeEventListener('click', onProductTableClick);
   tbody.addEventListener('click', onProductTableClick);
 }
 
@@ -331,13 +337,14 @@ function renderOrderTable() {
       </td>
       <td style="text-transform:capitalize;">${o.orderType === 'dine-in' ? 'Dine-in' : 'Delivery'}</td>
       <td>
-        <p style="font-size:0.875rem;">${o.date}</p>
-        <p style="font-size:0.75rem;color:var(--clr-muted);">${o.time}</p>
+        <p style="font-size:0.875rem;">${o.date || formatDate(o.createdAt)}</p>
+        <p style="font-size:0.75rem;color:var(--clr-muted);">${o.time || ''}</p>
+        <p style="font-size:0.72rem;color:var(--clr-muted);">Bayar: ${o.paymentStatus || PAYMENT_STATUS.UNPAID}</p>
       </td>
       <td style="font-weight:600;">${formatRupiah(o.total)}</td>
       <td>
         <select class="status-select" data-order-id="${o.id}" aria-label="Status pesanan ${o.id}">
-          ${['Menunggu','Diproses','Selesai','Dibatalkan'].map(s =>
+          ${[o.status, ...getAllowedNextStatuses(o)].map(s =>
             `<option value="${s}" ${o.status === s ? 'selected' : ''}>${s}</option>`
           ).join('')}
         </select>
@@ -355,7 +362,11 @@ function renderOrderTable() {
       const newStatus = this.value;
       if (updateOrderStatus(orderId, newStatus)) {
         updateStats();
+        renderOrderTable();
         showToast(`Status pesanan diperbarui: ${newStatus}`, 'success');
+      } else {
+        renderOrderTable();
+        showToast('Perubahan status tidak diizinkan atau gagal disimpan.', 'warning');
       }
     });
   });
@@ -420,8 +431,12 @@ function openOrderDetail(orderId) {
           <p><code style="font-size:0.8rem;">${order.id}</code></p>
         </div>
         <div class="order-detail-item">
-          <label>Status</label>
+          <label>Status Pesanan</label>
           <p><span class="badge badge--${statusClass(order.status)}">${order.status}</span></p>
+        </div>
+        <div class="order-detail-item">
+          <label>Status Pembayaran</label>
+          <p>${order.paymentStatus || PAYMENT_STATUS.UNPAID}</p>
         </div>
         <div class="order-detail-item">
           <label>Tanggal & Waktu</label>
@@ -481,15 +496,14 @@ function openOrderDetail(orderId) {
     <div style="margin-top:1.5rem;">
       <label style="font-size:0.75rem;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--clr-muted);display:block;margin-bottom:0.5rem;">Perbarui Status</label>
       <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
-        ${['Menunggu','Diproses','Selesai','Dibatalkan'].map(s => `
+        ${getAllowedNextStatuses(order).map(s => `
           <button
-            class="btn ${order.status === s ? 'btn--primary' : 'btn--outline'} btn--sm"
+            class="btn btn--outline btn--sm"
             data-set-status="${s}"
-            data-order-id="${order.id}"
-            ${order.status === s ? 'disabled' : ''}>
+            data-order-id="${order.id}">
             ${s}
           </button>
-        `).join('')}
+        `).join('') || '<span class="text-muted text-sm">Tidak ada perubahan status lanjutan.</span>'}
       </div>
     </div>
   `;
@@ -517,7 +531,15 @@ function closeOrderModal() {
 
 // ─── Helpers ───────────────────────────────────────────────────
 function statusClass(status) {
-  return { 'Menunggu': 'pending', 'Diproses': 'process', 'Selesai': 'done', 'Dibatalkan': 'cancel' }[status] || 'pending';
+  return {
+    [ORDER_STATUS.AWAITING_PAYMENT]: 'pending',
+    [ORDER_STATUS.AWAITING_CONFIRMATION]: 'pending',
+    [ORDER_STATUS.CONFIRMED]: 'process',
+    [ORDER_STATUS.PROCESS]: 'process',
+    [ORDER_STATUS.DONE]: 'done',
+    [ORDER_STATUS.REJECTED]: 'cancel',
+    [ORDER_STATUS.CANCELLED]: 'cancel'
+  }[status] || 'pending';
 }
 
 function showToast(message, type = 'default') {
