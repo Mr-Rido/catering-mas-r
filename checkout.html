@@ -211,8 +211,14 @@
               Total: <strong id="successTotal"></strong>
             </div>
             <p class="order-success__note">Simpan nomor pesanan Anda untuk melihat perkembangannya.</p>
+            <div class="payment-simulation">
+              <p class="payment-simulation__notice">Pembayaran ini merupakan simulasi untuk keperluan demonstrasi, bukan transaksi uang sungguhan.</p>
+              <button type="button" class="btn btn--gold" id="payOrderButton">Bayar Sekarang (Simulasi)</button>
+              <p class="payment-simulation__result hidden" id="paymentResult" role="status"></p>
+            </div>
 
             <div class="order-success__actions">
+              <a href="./orders.html" class="btn btn--outline">Lihat Pesanan</a>
               <a href="./menu.html"  class="btn btn--outline">Pesan Lagi</a>
               <a href="./index.html" class="btn btn--primary">Kembali ke Beranda</a>
             </div>
