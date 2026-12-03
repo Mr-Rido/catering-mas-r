@@ -21,12 +21,16 @@ function escapeHtml(value) {
 
 function safeImageSrc(value) {
   const src = String(value || '').trim();
-  return /^(https?:\\/\\/|\\.\\.?\\/|\\/)/i.test(src) ? escapeHtml(src) : '';
+  return /^(https?:\/\/|\.{1,2}\/|\/)/i.test(src) ? escapeHtml(src) : '';
 }
 
 // ─── Init ──────────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
-  ensureProducts();
+  try {
+    ensureProducts();
+  } catch (error) {
+    showToast(error.message || 'Data menu tidak dapat dibaca.', 'error');
+  }
   initAdminSidebar();
   initPanelNav();
   initProductModal();
@@ -169,9 +173,13 @@ function toggleAvailability(id) {
   const product = getProductById(id);
   if (!product) return;
   product.available = !product.available;
-  saveProduct(product);
-  refreshAll();
-  showToast(`${product.name} ${product.available ? 'diaktifkan' : 'dinonaktifkan'}`, 'success');
+  try {
+    saveProduct(product);
+    refreshAll();
+    showToast(`${product.name} ${product.available ? 'diaktifkan' : 'dinonaktifkan'}`, 'success');
+  } catch (error) {
+    showToast(error.message || 'Status menu gagal disimpan.', 'error');
+  }
 }
 
 function deleteProduct(id) {
