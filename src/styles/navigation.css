@@ -187,3 +187,23 @@
     height: 1.15rem;
   }
 }
+
+.orders-placeholder__card {
+  max-width: 620px;
+  margin-inline: auto;
+  padding: clamp(1.5rem, 5vw, 3rem);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-lg);
+  background: var(--clr-ivory);
+  text-align: center;
+}
+
+.orders-placeholder__card h2 {
+  margin-bottom: 0.75rem;
+  font-size: clamp(1.4rem, 4vw, 2rem);
+}
+
+.orders-placeholder__card p {
+  margin-bottom: 1.5rem;
+  color: var(--clr-muted);
+}
