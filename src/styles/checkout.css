@@ -270,3 +270,23 @@
     flex-basis: 100%;
   }
 }
+
+
+.payment-simulation {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1.25rem 0;
+}
+
+.payment-simulation__notice,
+.payment-simulation__result {
+  margin: 0;
+  color: var(--clr-muted);
+  font-size: 0.8rem;
+  line-height: 1.6;
+}
+
+.payment-simulation__result {
+  color: var(--clr-forest);
+  font-weight: 600;
+}
