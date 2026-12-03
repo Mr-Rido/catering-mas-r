@@ -60,6 +60,6 @@ test('nama kategori kosong dan terlalu panjang ditolak', () => {
 test('kategori terakhir tidak dapat dihapus', () => {
   reset();
   const categories = getCategories();
-  for (const category of categories) deleteCategory(category.id);
-  assert.throws(() => deleteCategory(getCategories()[0].id), /Minimal harus ada satu kategori/);
+  assert.equal(deleteCategory(categories[0].id), true);
+  assert.throws(() => deleteCategory(categories[1].id), /Minimal harus ada satu kategori/);
 });
