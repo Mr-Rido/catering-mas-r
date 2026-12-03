@@ -247,9 +247,8 @@ function renderCart() {
   updateCustomerCartCount();
 
   // Update drawer header
-  document.getElementById('cartCount')?.setAttribute('textContent', `${totalQty} item`);
   const countEl = document.getElementById('cartCount');
-  if (countEl) countEl.textContent = `${totalQty} item`;
+  if (countEl) countEl.textContent = `${totalQty} porsi`;
 
   // Update subtotal
   const subEl = document.getElementById('cartSubtotal');
