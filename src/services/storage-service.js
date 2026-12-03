@@ -1,46 +1,64 @@
-// LocalStorage wrapper — key catering_*
 const KEYS = {
   products: 'catering_products',
-  cart:     'catering_cart',
-  orders:   'catering_orders'
+  cart: 'catering_cart',
+  orders: 'catering_orders'
 };
 
+const readErrors = new Set();
+
 function get(key) {
-  try { return JSON.parse(localStorage.getItem(key) || 'null'); }
-  catch { return null; }
+  try {
+    const raw = localStorage.getItem(key);
+    if (raw === null) {
+      readErrors.delete(key);
+      return null;
+    }
+    const value = JSON.parse(raw);
+    readErrors.delete(key);
+    return value;
+  } catch {
+    readErrors.add(key);
+    return null;
+  }
 }
 
 function set(key, value) {
-  try { localStorage.setItem(key, JSON.stringify(value)); return true; }
-  catch { return false; }
+  if (readErrors.has(key)) return false;
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export const StorageService = {
-  // Products
-  getProducts()       { return get(KEYS.products) || []; },
-  saveProducts(list)  { return set(KEYS.products, list); },
+  hasReadError(collection) {
+    return readErrors.has(KEYS[collection]);
+  },
 
-  // Cart
-  getCart()           { return get(KEYS.cart) || []; },
-  saveCart(cart)      { return set(KEYS.cart, cart); },
-  clearCart()         { return set(KEYS.cart, []); },
+  getProducts() { return get(KEYS.products) || []; },
+  saveProducts(list) { return set(KEYS.products, list); },
 
-  // Orders
-  getOrders()         { return get(KEYS.orders) || []; },
-  saveOrders(list)    { return set(KEYS.orders, list); },
+  getCart() { return get(KEYS.cart) || []; },
+  saveCart(cart) { return set(KEYS.cart, cart); },
+  clearCart() { return set(KEYS.cart, []); },
 
-  // Seed — tulis jika belum ada, atau lengkapi path gambar jika masih kosong
+  getOrders() { return get(KEYS.orders) || []; },
+  saveOrders(list) { return set(KEYS.orders, list); },
+
   seedProducts(seeds) {
     const existing = get(KEYS.products);
-    if (!existing || !existing.length) {
-      set(KEYS.products, seeds);
-      return;
+    if (readErrors.has(KEYS.products)) return false;
+
+    if (!Array.isArray(existing) || !existing.length) {
+      return set(KEYS.products, seeds);
     }
 
     let updated = false;
     const synced = existing.map(item => {
       if (!item.image) {
-        const seed = seeds.find(s => s.id === item.id);
+        const seed = seeds.find(seed => seed.id === item.id);
         if (seed?.image) {
           updated = true;
           return { ...item, image: seed.image };
@@ -48,6 +66,7 @@ export const StorageService = {
       }
       return item;
     });
-    if (updated) set(KEYS.products, synced);
+
+    return updated ? set(KEYS.products, synced) : true;
   }
 };
