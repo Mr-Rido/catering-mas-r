@@ -244,3 +244,29 @@
   .checkout-card { padding: var(--sp-5); }
   .order-items { gap: var(--sp-2); }
 }
+
+.schedule-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-4);
+  margin-top: var(--sp-4);
+}
+
+.schedule-fields .form-group {
+  margin-bottom: 0;
+}
+
+@media (max-width: 479px) {
+  .schedule-fields {
+    grid-template-columns: 1fr;
+    gap: var(--sp-3);
+  }
+
+  .order-item {
+    flex-wrap: wrap;
+  }
+
+  .order-item__name {
+    flex-basis: 100%;
+  }
+}
