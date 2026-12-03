@@ -54,6 +54,10 @@ export function validateCart(orderType) {
   if (items.some(item => !Number.isSafeInteger(item.unitPrice) || item.unitPrice < 0 || !Number.isSafeInteger(item.subtotal))) {
     errors.push('Harga menu tidak valid. Muat ulang halaman dan periksa kembali keranjang.');
   }
+  const totals = getCartTotals(orderType);
+  if (!Number.isSafeInteger(totals.subtotal) || !Number.isSafeInteger(totals.total)) {
+    errors.push('Total pesanan melebihi batas perhitungan yang didukung. Kurangi jumlah pesanan.');
+  }
 
   if (orderType === APP_CONFIG.serviceTypes.DINE_IN && quantity < APP_CONFIG.minimumOrder.dineIn) {
     errors.push(`Dine-in membutuhkan minimal ${APP_CONFIG.minimumOrder.dineIn} porsi total. Saat ini ${quantity} porsi.`);
