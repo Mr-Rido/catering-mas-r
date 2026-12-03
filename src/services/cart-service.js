@@ -76,6 +76,9 @@ export function validateCart(orderType) {
 
 export function saveCart(cart) {
   if (!Array.isArray(cart)) throw new TypeError('Format keranjang tidak valid.');
+  if (StorageService.hasReadError('cart')) {
+    throw new Error('Data keranjang di browser rusak dan tidak dapat diubah otomatis.');
+  }
   const normalized = cart.map(item => ({
     id: String(item.id || ''),
     qty: Number(item.qty)
