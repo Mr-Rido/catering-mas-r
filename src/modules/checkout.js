@@ -95,6 +95,8 @@ function bindServiceOptions() {
         document.getElementById('custAddress').value = '';
         document.getElementById('scheduledDate').value = '';
         document.getElementById('scheduledTime').value = '';
+        document.querySelector('input[name="deliveryMode"][value="asap"]').checked = true;
+        document.getElementById('scheduleFields')?.classList.add('hidden');
       }
       renderSummary();
     });
