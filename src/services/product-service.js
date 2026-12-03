@@ -1,45 +1,68 @@
-// Operasi produk dari/ke LocalStorage
 import { StorageService } from './storage-service.js';
-import { SEED_PRODUCTS }  from '../data/products.js';
+import { SEED_PRODUCTS } from '../data/products.js';
 
-// Pastikan seed ada
 export function ensureProducts() {
-  StorageService.seedProducts(SEED_PRODUCTS);
+  if (StorageService.hasReadError('products')) {
+    throw new Error('Data menu di browser rusak dan tidak dapat dibaca. Data lama tidak ditimpa otomatis.');
+  }
+  return StorageService.seedProducts(SEED_PRODUCTS);
 }
 
-// Semua produk aktif (tidak dihapus soft-delete)
 export function getAllProducts() {
-  return StorageService.getProducts().filter(p => !p.deleted);
+  return StorageService.getProducts().filter(product => !product.deleted);
 }
 
-// Produk tersedia saja
 export function getAvailableProducts() {
-  return getAllProducts().filter(p => p.available);
+  return getAllProducts().filter(product => product.available);
 }
 
-// Cari berdasarkan id
 export function getProductById(id) {
-  return StorageService.getProducts().find(p => p.id === id) || null;
+  return StorageService.getProducts().find(product => product.id === id) || null;
 }
 
-// CRUD admin
 export function saveProduct(product) {
+  if (!product || typeof product !== 'object') throw new TypeError('Data menu tidak valid.');
+  if (typeof product.id !== 'string' || !product.id.trim()) throw new TypeError('ID menu tidak valid.');
+  if (typeof product.name !== 'string' || !product.name.trim() || product.name.length > 100) {
+    throw new TypeError('Nama menu wajib diisi dan maksimal 100 karakter.');
+  }
+  if (!['makanan', 'minuman'].includes(product.category)) throw new TypeError('Kategori menu tidak valid.');
+  if (!Number.isSafeInteger(product.price) || product.price < 1000) throw new TypeError('Harga menu minimal Rp1.000.');
+  if (typeof product.description !== 'string' || !product.description.trim() || product.description.length > 500) {
+    throw new TypeError('Deskripsi menu wajib diisi dan maksimal 500 karakter.');
+  }
+
   const list = StorageService.getProducts();
-  const idx  = list.findIndex(p => p.id === product.id);
-  if (idx !== -1) list[idx] = product;
+  if (StorageService.hasReadError('products')) {
+    throw new Error('Data menu tidak dapat dibaca. Penyimpanan tidak diubah.');
+  }
+
+  const index = list.findIndex(item => item.id === product.id);
+  if (index >= 0) list[index] = product;
   else list.push(product);
-  StorageService.saveProducts(list);
+
+  if (!StorageService.saveProducts(list)) {
+    throw new Error('Menu gagal disimpan. Periksa ruang penyimpanan browser.');
+  }
+  return product;
 }
 
 export function softDeleteProduct(id) {
   const list = StorageService.getProducts();
-  const idx  = list.findIndex(p => p.id === id);
-  if (idx !== -1) { list[idx].deleted = true; StorageService.saveProducts(list); }
+  if (StorageService.hasReadError('products')) throw new Error('Data menu tidak dapat dibaca.');
+  const index = list.findIndex(product => product.id === id);
+  if (index === -1) return false;
+  list[index] = { ...list[index], deleted: true, available: false };
+  if (!StorageService.saveProducts(list)) throw new Error('Menu gagal dihapus. Periksa ruang penyimpanan browser.');
+  return true;
 }
 
 export function generateId() {
   const list = StorageService.getProducts();
-  const nums = list.map(p => parseInt(p.id.replace('P', ''), 10)).filter(n => !isNaN(n));
-  const next = nums.length ? Math.max(...nums) + 1 : 1;
-  return 'P' + String(next).padStart(3, '0');
+  if (StorageService.hasReadError('products')) throw new Error('Data menu tidak dapat dibaca.');
+  const numbers = list
+    .map(product => Number.parseInt(String(product.id).replace(/^P/, ''), 10))
+    .filter(Number.isSafeInteger);
+  const next = numbers.length ? Math.max(...numbers) + 1 : 1;
+  return `P${String(next).padStart(3, '0')}`;
 }
