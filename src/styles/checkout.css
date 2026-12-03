@@ -244,3 +244,49 @@
   .checkout-card { padding: var(--sp-5); }
   .order-items { gap: var(--sp-2); }
 }
+
+.schedule-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-4);
+  margin-top: var(--sp-4);
+}
+
+.schedule-fields .form-group {
+  margin-bottom: 0;
+}
+
+@media (max-width: 479px) {
+  .schedule-fields {
+    grid-template-columns: 1fr;
+    gap: var(--sp-3);
+  }
+
+  .order-item {
+    flex-wrap: wrap;
+  }
+
+  .order-item__name {
+    flex-basis: 100%;
+  }
+}
+
+
+.payment-simulation {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1.25rem 0;
+}
+
+.payment-simulation__notice,
+.payment-simulation__result {
+  margin: 0;
+  color: var(--clr-muted);
+  font-size: 0.8rem;
+  line-height: 1.6;
+}
+
+.payment-simulation__result {
+  color: var(--clr-forest);
+  font-weight: 600;
+}

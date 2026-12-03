@@ -10,37 +10,18 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="/src/styles/main.css" />
-  <link rel="stylesheet" href="/src/styles/responsive.css" />
-  <link rel="stylesheet" href="/src/styles/menu.css" />
+  <link rel="stylesheet" href="./src/styles/main.css" />
+  <link rel="stylesheet" href="./src/styles/responsive.css" />
+  <link rel="stylesheet" href="./src/styles/menu.css" />
+  <link rel="stylesheet" href="./src/styles/navigation.css" />
 </head>
 <body>
 
-  <!-- Navbar -->
-  <nav class="navbar" id="navbar" role="navigation" aria-label="Navigasi utama">
-    <div class="container navbar__inner">
-      <a href="./index.html" class="navbar__brand" aria-label="Catering Mas R beranda">
-        <span class="navbar__wordmark">CATERING MAS R</span><span class="navbar__dot" aria-hidden="true">.</span>
-      </a>
-      <button class="navbar__toggle" id="navToggle"
-              aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="navMenu">
-        <span class="toggle-bar" aria-hidden="true"></span>
-        <span class="toggle-bar" aria-hidden="true"></span>
-        <span class="toggle-bar" aria-hidden="true"></span>
-      </button>
-      <div class="navbar__menu" id="navMenu" role="menu">
-        <ul class="navbar__list">
-          <li role="none"><a href="./index.html"       class="navbar__link"        role="menuitem">Home</a></li>
-          <li role="none"><a href="./menu.html"        class="navbar__link active" role="menuitem">Menu</a></li>
-          <li role="none"><a href="./index.html#about" class="navbar__link"        role="menuitem">Tentang Kami</a></li>
-        </ul>
-        <a href="./menu.html" class="btn btn--gold btn--sm navbar__cta">Pesan Sekarang</a>
-      </div>
-    </div>
-  </nav>
+  
+  <div id="customerNavigation"></div>
 
   <main>
-    <!-- Page header -->
+    
     <header class="page-header">
       <div class="container">
         <h1 class="page-header__title">Menu Kami</h1>
@@ -48,7 +29,7 @@
       </div>
     </header>
 
-    <!-- Filter & Search -->
+    
     <section class="section--white" style="padding: 1.5rem 0;">
       <div class="container">
         <div class="menu-controls">
@@ -72,7 +53,7 @@
       </div>
     </section>
 
-    <!-- Product Grid -->
+    
     <section class="section--ivory" style="padding: 2rem 0 8rem;">
       <div class="container">
         <p class="menu-results" id="menuResults" aria-live="polite"></p>
@@ -83,8 +64,8 @@
     </section>
   </main>
 
-  <!-- Footer -->
-  <footer class="footer" role="contentinfo">
+  
+  <footer class="footer" id="contact" role="contentinfo">
     <div class="container">
       <div class="footer__grid">
         <div>
@@ -115,10 +96,10 @@
     </div>
   </footer>
 
-  <!-- Toast -->
+  
   <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
 
-  <!-- Floating Cart FAB -->
+  
   <button class="cart-fab cart-fab--empty" id="cartFab" aria-label="Lihat keranjang pesanan" aria-expanded="false">
     <svg class="cart-fab__icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true">
       <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 0 0-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 0 0-16.536-1.84M7.5 14.25 5.106 5.272M6 20.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm12.75 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z" />
@@ -128,10 +109,10 @@
     <span class="cart-fab__total" id="fabTotal"></span>
   </button>
 
-  <!-- Cart Drawer Overlay -->
+  
   <div class="cart-overlay" id="cartOverlay" aria-hidden="true"></div>
 
-  <!-- Cart Drawer -->
+  
   <aside class="cart-drawer" id="cartDrawer" aria-label="Keranjang pesanan" aria-hidden="true">
     <div class="cart-drawer__header">
       <h2 class="cart-drawer__title">Keranjang</h2>
@@ -162,14 +143,14 @@
         <span>Total</span>
         <span class="cart-subtotal__value" id="cartSubtotal">Rp 0</span>
       </div>
-      <p class="cart-note">Dine-in: min. 2 jenis menu berbeda · Delivery: min. 20 total porsi</p>
+      <p class="cart-note">Minimum dine-in 2 porsi total · delivery 20 porsi total</p>
       <a href="./checkout.html" class="btn btn--primary btn--full btn--lg" id="checkoutBtn">
         Lanjut ke Checkout
       </a>
     </div>
   </aside>
 
-  <!-- Entry point: menu -->
-  <script type="module" src="/src/modules/menu.js"></script>
+  
+  <script type="module" src="./src/modules/menu.js"></script>
 </body>
 </html>

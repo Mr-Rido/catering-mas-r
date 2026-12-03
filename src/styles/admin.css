@@ -395,3 +395,14 @@
 .badge--process  { background-color: #DBEAFE; color: #1E40AF; }
 .badge--done     { background-color: #D1FAE5; color: #065F46; }
 .badge--cancel   { background-color: #F3F4F6; color: var(--clr-muted); }
+
+.admin-toolbar { display:flex; align-items:center; gap:var(--sp-3); flex-wrap:wrap; }
+.category-form { display:flex; align-items:flex-end; gap:var(--sp-4); margin-bottom:var(--sp-6); padding:var(--sp-5); background:var(--clr-white); border:1px solid var(--clr-border); border-radius:var(--radius-md); }
+.category-form .form-group { flex:1; margin:0; }
+.category-form__actions { display:flex; gap:var(--sp-2); }
+@media (max-width:767px) {
+  .category-form { align-items:stretch; flex-direction:column; }
+  .category-form__actions { flex-wrap:wrap; }
+  .admin-toolbar { width:100%; }
+  .admin-toolbar > button { flex:1; }
+}

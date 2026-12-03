@@ -10,9 +10,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="/src/styles/main.css" />
-  <link rel="stylesheet" href="/src/styles/responsive.css" />
-  <link rel="stylesheet" href="/src/styles/admin.css" />
+  <link rel="stylesheet" href="./src/styles/main.css" />
+  <link rel="stylesheet" href="./src/styles/responsive.css" />
+  <link rel="stylesheet" href="./src/styles/admin.css" />
 </head>
 <body>
 
@@ -35,6 +35,10 @@
           Manajemen Menu
         </button>
 
+        <button class="admin-nav-link" id="navCategoryMgmt" data-panel="categoryPanel">
+          <span aria-hidden="true">▦</span>
+          Kategori
+        </button>
         <p class="admin-nav-label" style="margin-top:0.5rem;">Transaksi</p>
         <button class="admin-nav-link" id="navOrderMgmt" data-panel="orderPanel">
           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
@@ -99,12 +103,15 @@
         <div class="admin-panel active" id="menuPanel">
           <div class="admin-section-header">
             <h2 class="admin-section-title">Daftar Menu</h2>
-            <button class="btn btn--primary btn--sm" id="btnAddProduct">
+            <div class="admin-toolbar">
+              <button class="btn btn--outline btn--sm" id="exportProductsBtn" type="button">Ekspor Produk CSV</button>
+              <button class="btn btn--primary btn--sm" id="btnAddProduct">
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true" style="width:16px;height:16px;">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
               </svg>
               Tambah Menu
-            </button>
+              </button>
+            </div>
           </div>
 
           <div class="table-wrapper">
@@ -129,19 +136,50 @@
           </div>
         </div>
 
+        <!-- Panel: Manajemen Kategori -->
+        <div class="admin-panel" id="categoryPanel">
+          <div class="admin-section-header">
+            <h2 class="admin-section-title">Pengelolaan Kategori</h2>
+            <button class="btn btn--outline btn--sm" id="exportCategoriesBtn" type="button">Ekspor Kategori CSV</button>
+          </div>
+          <form id="categoryForm" class="category-form" novalidate>
+            <div class="form-group">
+              <label for="categoryName" class="form-label form-label--required">Nama Kategori</label>
+              <input type="text" id="categoryName" class="form-control" maxlength="40" placeholder="Contoh: Paket Hemat" required />
+              <span class="form-error hidden" id="categoryNameError"></span>
+            </div>
+            <div class="category-form__actions">
+              <button type="submit" class="btn btn--primary btn--sm" id="saveCategoryBtn">Tambah Kategori</button>
+              <button type="button" class="btn btn--outline btn--sm hidden" id="cancelCategoryEdit">Batal Edit</button>
+            </div>
+          </form>
+          <div class="table-wrapper">
+            <table aria-label="Daftar kategori">
+              <thead><tr><th>Nama Kategori</th><th>Jumlah Produk</th><th>Aksi</th></tr></thead>
+              <tbody id="categoryTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
         <!-- Panel: Manajemen Pesanan -->
         <div class="admin-panel" id="orderPanel">
           <div class="admin-section-header">
             <h2 class="admin-section-title">Daftar Pesanan</h2>
-            <div class="admin-filter">
+            <div class="admin-toolbar">
+              <button class="btn btn--outline btn--sm" id="exportOrdersBtn" type="button">Ekspor Pesanan CSV</button>
+              <div class="admin-filter">
               <label for="orderFilter" class="visually-hidden">Filter status</label>
               <select id="orderFilter" class="form-control" style="width:auto;min-width:160px;">
                 <option value="all">Semua Status</option>
-                <option value="Menunggu">Menunggu</option>
+                <option value="Menunggu pembayaran">Menunggu pembayaran</option>
+                <option value="Menunggu konfirmasi">Menunggu konfirmasi</option>
+                <option value="Dikonfirmasi">Dikonfirmasi</option>
                 <option value="Diproses">Diproses</option>
                 <option value="Selesai">Selesai</option>
+                <option value="Ditolak">Ditolak</option>
                 <option value="Dibatalkan">Dibatalkan</option>
               </select>
+              </div>
             </div>
           </div>
 
@@ -198,8 +236,6 @@
           <label for="productCategory" class="form-label form-label--required">Kategori</label>
           <select id="productCategory" class="form-control" required>
             <option value="">Pilih kategori</option>
-            <option value="makanan">Makanan</option>
-            <option value="minuman">Minuman</option>
           </select>
           <span class="form-error hidden" id="productCategoryError"></span>
         </div>
@@ -259,6 +295,6 @@
   <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
 
   <!-- Entry point: admin -->
-  <script type="module" src="/src/modules/admin.js"></script>
+  <script type="module" src="./src/modules/admin.js"></script>
 </body>
 </html>

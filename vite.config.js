@@ -14,6 +14,7 @@ export default defineConfig({
       input: {
         main: resolve(__dirname, 'index.html'),
         menu: resolve(__dirname, 'menu.html'),
+        orders: resolve(__dirname, 'orders.html'),
         checkout: resolve(__dirname, 'checkout.html'),
         admin: resolve(__dirname, 'admin.html'),
       },
