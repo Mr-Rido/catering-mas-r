@@ -243,10 +243,14 @@ function initProductModal() {
 function refreshProductCategoryOptions(selected = '') {
   const select = document.getElementById('productCategory');
   if (!select) return;
-  select.innerHTML = '<option value="">Pilih kategori</option>' + getCategories().map(category =>
-    `<option value="${escapeHtml(category.name)}">${escapeHtml(category.name)}</option>`
-  ).join('');
-  if (selected) select.value = selected;
+  try {
+    select.innerHTML = '<option value="">Pilih kategori</option>' + getCategories().map(category =>
+      `<option value="${escapeHtml(category.name)}">${escapeHtml(category.name)}</option>`
+    ).join('');
+    if (selected) select.value = selected;
+  } catch (error) {
+    select.innerHTML = '<option value="">Kategori tidak tersedia</option>';
+  }
 }
 
 function openAddProduct() {
@@ -487,7 +491,12 @@ function resetCategoryForm() {
 function renderCategoryTable() {
   const tbody = document.getElementById('categoryTableBody');
   if (!tbody) return;
-  const categories = getCategories();
+  let categories;
+  try { categories = getCategories(); }
+  catch (error) {
+    tbody.innerHTML = '<tr><td colspan="3" class="text-center text-muted">Data kategori tidak dapat dibaca.</td></tr>';
+    return;
+  }
   const products = getAllProducts();
   tbody.innerHTML = categories.length ? categories.map(category => {
     const count = products.filter(product => String(product.category || '').toLocaleLowerCase('id') === category.name.toLocaleLowerCase('id')).length;
