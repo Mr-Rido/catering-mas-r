@@ -30,7 +30,7 @@ Tahap ini menyediakan pengelolaan katalog dan transaksi dari dashboard admin. Da
 
 ## Ekspor data
 
-- Ekspor katalog produk ke CSV.
+- Ekspor kategori, katalog produk, dan seluruh pesanan ke CSV.
 - Ekspor seluruh pesanan ke CSV, termasuk data pelanggan, jenis pesanan, status, nilai transaksi, dan ringkasan item.
 - File menggunakan UTF-8 BOM agar lebih mudah dibaca aplikasi spreadsheet.
 - Nilai teks yang berpotensi ditafsirkan sebagai formula spreadsheet diberi awalan aman untuk mengurangi risiko CSV formula injection.
