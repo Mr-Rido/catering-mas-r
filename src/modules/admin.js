@@ -13,6 +13,17 @@ import { formatRupiah, formatDate } from '../utils/formatter.js';
 let orderFilterStatus = 'all';
 let editingProductId  = null; // null = tambah baru
 
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[char]);
+}
+
+function safeImageSrc(value) {
+  const src = String(value || '').trim();
+  return /^(https?:\\/\\/|\\.\\.?\\/|\\/)/i.test(src) ? escapeHtml(src) : '';
+}
+
 // ─── Init ──────────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
   ensureProducts();
@@ -108,32 +119,32 @@ function renderProductTable() {
         <div style="display:flex;align-items:center;gap:0.75rem;">
           <div class="product-thumb">
             ${p.image
-              ? `<img src="${p.image}" alt="${p.name}" />`
+              ? `<img src="${safeImageSrc(p.image)}" alt="${escapeHtml(p.name)}" />`
               : `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.2" stroke="currentColor">
                    <path stroke-linecap="round" stroke-linejoin="round" d="m2.25 15.75 5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909M3.75 21h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Z" />
                  </svg>`
             }
           </div>
           <div>
-            <p style="font-weight:600;font-size:0.875rem;color:var(--clr-charcoal);">${p.name}</p>
-            <p style="font-size:0.75rem;color:var(--clr-muted);margin-top:2px;">${p.description.slice(0, 55)}${p.description.length > 55 ? '…' : ''}</p>
+            <p style="font-weight:600;font-size:0.875rem;color:var(--clr-charcoal);">${escapeHtml(p.name)}</p>
+            <p style="font-size:0.75rem;color:var(--clr-muted);margin-top:2px;">${escapeHtml(p.description).slice(0, 55)}${p.description.length > 55 ? '…' : ''}</p>
           </div>
         </div>
       </td>
-      <td style="text-transform:capitalize;">${p.category}</td>
+      <td style="text-transform:capitalize;">${escapeHtml(p.category)}</td>
       <td>${formatRupiah(p.price)}</td>
       <td>
         <button
           class="toggle-btn ${p.available ? 'toggle-btn--on' : 'toggle-btn--off'}"
-          data-toggle="${p.id}"
-          aria-label="${p.available ? 'Nonaktifkan' : 'Aktifkan'} ${p.name}">
+          data-toggle="${escapeHtml(p.id)}"
+          aria-label="${p.available ? 'Nonaktifkan' : 'Aktifkan'} ${escapeHtml(p.name)}">
           ${p.available ? 'Tersedia' : 'Tidak Tersedia'}
         </button>
       </td>
       <td>
         <div class="table-actions">
-          <button class="btn btn--outline btn--sm" data-edit="${p.id}">Edit</button>
-          <button class="btn btn--sm btn--danger" data-delete="${p.id}">Hapus</button>
+          <button class="btn btn--outline btn--sm" data-edit="${escapeHtml(p.id)}">Edit</button>
+          <button class="btn btn--sm btn--danger" data-delete="${escapeHtml(p.id)}">Hapus</button>
         </div>
       </td>
     </tr>
@@ -298,10 +309,16 @@ function onProductFormSubmit(e) {
     deleted:     false
   };
 
-  saveProduct(product);
+  const isEditing = Boolean(editingProductId);
+  try {
+    saveProduct(product);
+  } catch (error) {
+    showToast(error.message || 'Menu gagal disimpan.', 'error');
+    return;
+  }
   closeProductModal();
   refreshAll();
-  showToast(editingProductId ? `${name} berhasil diperbarui` : `${name} berhasil ditambahkan`, 'success');
+  showToast(isEditing ? `${name} berhasil diperbarui` : `${name} berhasil ditambahkan`, 'success');
 }
 
 function showFormError(errorId, inputId, message) {
@@ -333,27 +350,27 @@ function renderOrderTable() {
 
   tbody.innerHTML = orders.map(o => `
     <tr>
-      <td><code style="font-size:0.72rem;color:var(--clr-forest);">${o.id}</code></td>
+      <td><code style="font-size:0.72rem;color:var(--clr-forest);">${escapeHtml(o.id)}</code></td>
       <td>
-        <p style="font-weight:600;font-size:0.875rem;">${o.customerName}</p>
-        <p style="font-size:0.75rem;color:var(--clr-muted);">${o.customerPhone}</p>
+        <p style="font-weight:600;font-size:0.875rem;">${escapeHtml(o.customerName)}</p>
+        <p style="font-size:0.75rem;color:var(--clr-muted);">${escapeHtml(o.customerPhone)}</p>
       </td>
       <td style="text-transform:capitalize;">${o.orderType === 'dine-in' ? 'Dine-in' : 'Delivery'}</td>
       <td>
-        <p style="font-size:0.875rem;">${o.date || formatDate(o.createdAt)}</p>
-        <p style="font-size:0.75rem;color:var(--clr-muted);">${o.time || ''}</p>
-        <p style="font-size:0.72rem;color:var(--clr-muted);">Bayar: ${o.paymentStatus || PAYMENT_STATUS.UNPAID}</p>
+        <p style="font-size:0.875rem;">${escapeHtml(o.date || formatDate(o.createdAt))}</p>
+        <p style="font-size:0.75rem;color:var(--clr-muted);">${escapeHtml(o.time || '')}</p>
+        <p style="font-size:0.72rem;color:var(--clr-muted);">Bayar: ${escapeHtml(o.paymentStatus || PAYMENT_STATUS.UNPAID)}</p>
       </td>
       <td style="font-weight:600;">${formatRupiah(o.total)}</td>
       <td>
-        <select class="status-select" data-order-id="${o.id}" aria-label="Status pesanan ${o.id}">
+        <select class="status-select" data-order-id="${escapeHtml(o.id)}" aria-label="Status pesanan ${escapeHtml(o.id)}">
           ${[o.status, ...getAllowedNextStatuses(o)].map(s =>
-            `<option value="${s}" ${o.status === s ? 'selected' : ''}>${s}</option>`
+            `<option value="${escapeHtml(s)}" ${o.status === s ? 'selected' : ''}>${escapeHtml(s)}</option>`
           ).join('')}
         </select>
       </td>
       <td>
-        <button class="btn btn--outline btn--sm" data-view-order="${o.id}">Detail</button>
+        <button class="btn btn--outline btn--sm" data-view-order="${escapeHtml(o.id)}">Detail</button>
       </td>
     </tr>
   `).join('');
@@ -414,14 +431,14 @@ function openOrderDetail(orderId) {
   const addressRow = isDelivery
     ? `<div class="order-detail-item" style="grid-column:1/-1;">
          <label>Alamat Pengiriman</label>
-         <p>${order.address || '-'}</p>
+         <p>${escapeHtml(order.address || '-')}</p>
        </div>`
     : '';
 
   const noteRow = order.note
     ? `<div class="order-detail-item" style="grid-column:1/-1;">
          <label>Catatan</label>
-         <p>${order.note}</p>
+         <p>${escapeHtml(order.note)}</p>
        </div>`
     : '';
 
@@ -431,19 +448,19 @@ function openOrderDetail(orderId) {
       <div class="order-detail-grid">
         <div class="order-detail-item">
           <label>ID Pesanan</label>
-          <p><code style="font-size:0.8rem;">${order.id}</code></p>
+          <p><code style="font-size:0.8rem;">${escapeHtml(order.id)}</code></p>
         </div>
         <div class="order-detail-item">
           <label>Status Pesanan</label>
-          <p><span class="badge badge--${statusClass(order.status)}">${order.status}</span></p>
+          <p><span class="badge badge--${statusClass(order.status)}">${escapeHtml(order.status)}</span></p>
         </div>
         <div class="order-detail-item">
           <label>Status Pembayaran</label>
-          <p>${order.paymentStatus || PAYMENT_STATUS.UNPAID}</p>
+          <p>${escapeHtml(order.paymentStatus || PAYMENT_STATUS.UNPAID)}</p>
         </div>
         <div class="order-detail-item">
           <label>Tanggal & Waktu</label>
-          <p>${order.date} · ${order.time}</p>
+          <p>${escapeHtml(order.date || formatDate(order.createdAt))} · ${escapeHtml(order.time || '')}</p>
         </div>
         <div class="order-detail-item">
           <label>Jenis Pesanan</label>
@@ -459,11 +476,11 @@ function openOrderDetail(orderId) {
       <div class="order-detail-grid">
         <div class="order-detail-item">
           <label>Nama</label>
-          <p>${order.customerName}</p>
+          <p>${escapeHtml(order.customerName)}</p>
         </div>
         <div class="order-detail-item">
           <label>Nomor Telepon</label>
-          <p>${order.customerPhone}</p>
+          <p>${escapeHtml(order.customerPhone)}</p>
         </div>
       </div>
     </div>
@@ -481,7 +498,7 @@ function openOrderDetail(orderId) {
         <tbody>
           ${(order.items || []).map(item => `
             <tr style="border-bottom:1px solid var(--clr-border);">
-              <td style="padding:0.6rem 0;font-size:0.875rem;">${item.productName}</td>
+              <td style="padding:0.6rem 0;font-size:0.875rem;">${escapeHtml(item.productName)}</td>
               <td style="text-align:center;padding:0.6rem 0;font-size:0.875rem;color:var(--clr-muted);">× ${item.quantity}</td>
               <td style="text-align:right;padding:0.6rem 0;font-size:0.875rem;">${formatRupiah(item.subtotal)}</td>
             </tr>
@@ -502,8 +519,8 @@ function openOrderDetail(orderId) {
         ${getAllowedNextStatuses(order).map(s => `
           <button
             class="btn btn--outline btn--sm"
-            data-set-status="${s}"
-            data-order-id="${order.id}">
+            data-set-status="${escapeHtml(s)}"
+            data-order-id="${escapeHtml(order.id)}">
             ${s}
           </button>
         `).join('') || '<span class="text-muted text-sm">Tidak ada perubahan status lanjutan.</span>'}
