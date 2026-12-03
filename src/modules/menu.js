@@ -26,6 +26,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initFilters();
   initCartEvents();
   initCartDrawer();
+  window.addEventListener('storage', onCatalogStorageChange);
   setFooterYear();
 });
 
@@ -59,12 +60,26 @@ function renderCategoryFilters() {
   ].join('');
 }
 function initFilters() {
-  $('.filter-btn').on('click', function () {
+  $('.menu-filters').on('click', '.filter-btn', function () {
     $('.filter-btn').removeClass('active');
     $(this).addClass('active');
     activeFilter = $(this).data('filter');
     renderProducts(filteredProducts());
   });
+}
+
+function onCatalogStorageChange(event) {
+  if (event.key && !['catering_products', 'catering_categories'].includes(event.key)) return;
+
+  allProducts = getAllProducts();
+  const categories = getCategories();
+  if (activeFilter !== 'all' && !categories.some(category => category.name.toLocaleLowerCase('id') === activeFilter)) {
+    activeFilter = 'all';
+  }
+
+  renderCategoryFilters();
+  $('.filter-btn').removeClass('active').filter(`[data-filter="${activeFilter}"]`).addClass('active');
+  renderProducts(filteredProducts());
 }
 
 function renderProducts(products) {
