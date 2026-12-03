@@ -722,6 +722,8 @@ function statusClass(status) {
     [ORDER_STATUS.AWAITING_CONFIRMATION]: 'pending',
     [ORDER_STATUS.CONFIRMED]: 'process',
     [ORDER_STATUS.PROCESS]: 'process',
+    [ORDER_STATUS.OUT_FOR_DELIVERY]: 'process',
+    [ORDER_STATUS.RECEIVED]: 'done',
     [ORDER_STATUS.DONE]: 'done',
     [ORDER_STATUS.REJECTED]: 'cancel',
     [ORDER_STATUS.CANCELLED]: 'cancel'
