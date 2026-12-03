@@ -13,31 +13,11 @@
   <link rel="stylesheet" href="./src/styles/main.css" />
   <link rel="stylesheet" href="./src/styles/responsive.css" />
   <link rel="stylesheet" href="./src/styles/checkout.css" />
+  <link rel="stylesheet" href="./src/styles/navigation.css" />
 </head>
 <body>
 
-  <!-- Navbar -->
-  <nav class="navbar" id="navbar" role="navigation" aria-label="Navigasi utama">
-    <div class="container navbar__inner">
-      <a href="./index.html" class="navbar__brand" aria-label="Catering Mas R beranda">
-        <span class="navbar__wordmark">CATERING MAS R</span><span class="navbar__dot" aria-hidden="true">.</span>
-      </a>
-      <button class="navbar__toggle" id="navToggle"
-              aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="navMenu">
-        <span class="toggle-bar" aria-hidden="true"></span>
-        <span class="toggle-bar" aria-hidden="true"></span>
-        <span class="toggle-bar" aria-hidden="true"></span>
-      </button>
-      <div class="navbar__menu" id="navMenu" role="menu">
-        <ul class="navbar__list">
-          <li role="none"><a href="./index.html"       class="navbar__link"        role="menuitem">Home</a></li>
-          <li role="none"><a href="./menu.html"        class="navbar__link"        role="menuitem">Menu</a></li>
-          <li role="none"><a href="./index.html#about" class="navbar__link"        role="menuitem">Tentang Kami</a></li>
-        </ul>
-        <a href="./menu.html" class="btn btn--gold btn--sm navbar__cta">Pesan Sekarang</a>
-      </div>
-    </div>
-  </nav>
+  <div id="customerNavigation"></div>
 
   <main>
     <!-- Page header -->
@@ -97,11 +77,11 @@
                     <div class="radio-group">
                       <label class="radio-option">
                         <input type="radio" name="orderType" value="dine-in" id="typeDineIn" required />
-                        <span>Dine-in <small style="color:var(--clr-muted);font-weight:400">(min. 2 jenis menu)</small></span>
+                        <span>Dine-in <small style="color:var(--clr-muted);font-weight:400">(min. 2 porsi total)</small></span>
                       </label>
                       <label class="radio-option">
                         <input type="radio" name="orderType" value="delivery" id="typeDelivery" />
-                        <span>Delivery <small style="color:var(--clr-muted);font-weight:400">(min. 20 total porsi)</small></span>
+                        <span>Delivery <small style="color:var(--clr-muted);font-weight:400">(min. 20 porsi total)</small></span>
                       </label>
                     </div>
                   </fieldset>
@@ -117,18 +97,32 @@
                   <span class="form-error hidden" id="custAddressError"></span>
                 </div>
 
-                <!-- Tanggal -->
-                <div class="form-group">
-                  <label for="orderDate" class="form-label form-label--required">Tanggal Pesanan</label>
-                  <input type="date" id="orderDate" name="orderDate" class="form-control" required />
-                  <span class="form-error hidden" id="orderDateError"></span>
-                </div>
-
-                <!-- Waktu -->
-                <div class="form-group">
-                  <label for="orderTime" class="form-label form-label--required">Waktu Pesanan</label>
-                  <input type="time" id="orderTime" name="orderTime" class="form-control" required />
-                  <span class="form-error hidden" id="orderTimeError"></span>
+                <div class="form-group hidden" id="deliveryScheduleGroup">
+                  <fieldset>
+                    <legend class="form-label form-label--required">Waktu Pengiriman</legend>
+                    <div class="radio-group">
+                      <label class="radio-option">
+                        <input type="radio" name="deliveryMode" value="asap" checked />
+                        <span>Secepatnya</span>
+                      </label>
+                      <label class="radio-option">
+                        <input type="radio" name="deliveryMode" value="scheduled" />
+                        <span>Jadwalkan pengiriman</span>
+                      </label>
+                    </div>
+                  </fieldset>
+                  <div class="schedule-fields hidden" id="scheduleFields">
+                    <div class="form-group">
+                      <label for="scheduledDate" class="form-label form-label--required">Tanggal pengiriman</label>
+                      <input type="date" id="scheduledDate" name="scheduledDate" class="form-control" />
+                      <span class="form-error hidden" id="scheduledDateError"></span>
+                    </div>
+                    <div class="form-group">
+                      <label for="scheduledTime" class="form-label form-label--required">Waktu pengiriman</label>
+                      <input type="time" id="scheduledTime" name="scheduledTime" class="form-control" />
+                      <span class="form-error hidden" id="scheduledTimeError"></span>
+                    </div>
+                  </div>
                 </div>
 
                 <!-- Catatan -->
@@ -138,7 +132,8 @@
                   </label>
                   <textarea id="orderNote" name="orderNote" class="form-control"
                     placeholder="Alergi makanan, permintaan khusus, instruksi pengiriman, dll."
-                    rows="2"></textarea>
+                    rows="2" maxlength="500"></textarea>
+                  <span class="form-error hidden" id="orderNoteError"></span>
                 </div>
 
                 <!-- Peringatan syarat minimum / ketersediaan -->
@@ -153,7 +148,7 @@
                 </div>
 
                 <button type="submit" class="btn btn--primary btn--full btn--lg" id="submitOrder">
-                  Konfirmasi Pesanan
+                  Buat Pesanan
                 </button>
               </form>
             </div>
@@ -176,6 +171,10 @@
                   <span>Subtotal</span>
                   <span id="summarySubtotal">Rp 0</span>
                 </div>
+                <div class="order-total-row">
+                  <span>Biaya pengiriman</span>
+                  <span id="summaryDeliveryFee">Rp 0</span>
+                </div>
                 <div class="order-total-row order-total-row--total">
                   <span>Total</span>
                   <span id="summaryTotal">Rp 0</span>
@@ -187,7 +186,7 @@
                   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" style="width:13px;height:13px;display:inline;vertical-align:middle;margin-right:4px;">
                     <path stroke-linecap="round" stroke-linejoin="round" d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z" />
                   </svg>
-                  Minimal 2 jenis menu (dine-in) · Minimal 20 total pesanan (delivery).
+                  Dine-in minimal 2 porsi total · Delivery minimal 20 porsi total.
                 </p>
               </div>
             </div>
@@ -203,16 +202,16 @@
               </svg>
             </div>
             <h2>Pesanan Berhasil Dibuat!</h2>
-            <p>Terima kasih, <strong id="successCustomerName"></strong>. Pesanan Anda telah diterima dan sedang kami proses.</p>
+            <p>Terima kasih, <strong id="successCustomerName"></strong>. Pesanan Anda berhasil disimpan.</p>
+            <p id="successMessage" class="order-success__note">Pesanan menunggu pembayaran simulasi.</p>
             <div class="order-success__id">
               Nomor Pesanan: <strong id="successOrderId"></strong>
             </div>
             <div class="order-success__total">
               Total: <strong id="successTotal"></strong>
             </div>
-            <p class="order-success__note">
-              Simpan nomor pesanan Anda. Admin akan memperbarui status pesanan segera.
-            </p>
+            <p class="order-success__note">Simpan nomor pesanan Anda untuk melihat perkembangannya.</p>
+
             <div class="order-success__actions">
               <a href="./menu.html"  class="btn btn--outline">Pesan Lagi</a>
               <a href="./index.html" class="btn btn--primary">Kembali ke Beranda</a>
@@ -225,7 +224,7 @@
   </main>
 
   <!-- Footer -->
-  <footer class="footer" role="contentinfo">
+  <footer class="footer" id="contact" role="contentinfo">
     <div class="container">
       <div class="footer__grid">
         <div>
@@ -258,7 +257,7 @@
 
   <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
 
-  <!-- Entry point: checkout -->
+  <!-- Entry point -->
   <script type="module" src="./src/modules/checkout.js"></script>
 </body>
 </html>
