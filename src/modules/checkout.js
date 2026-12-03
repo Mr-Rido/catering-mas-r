@@ -266,9 +266,9 @@ function submitOrder(data) {
       customerPhone: data.customerPhone,
       orderType: data.orderType,
       address: data.orderType === SERVICE.DELIVERY ? data.address : null,
-      deliveryMode: data.orderType === SERVICE.DELIVERY ? data.deliveryMode : null,
-      scheduledFor: data.orderType === SERVICE.DELIVERY && data.deliveryMode === 'scheduled'
-        ? `${data.scheduledDate}T${data.scheduledTime}`
+      deliveryMode: data.orderType === SERVICE.DELIVERY ? 'automatic' : null,
+      scheduledFor: data.orderType === SERVICE.DINE_IN
+        ? `${data.dineInDate}T${data.dineInTime}`
         : null,
       note: data.note || null,
       items,
