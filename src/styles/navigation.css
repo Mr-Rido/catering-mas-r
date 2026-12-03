@@ -210,3 +210,24 @@
   margin-bottom: 1.5rem;
   color: var(--clr-muted);
 }
+
+@media (min-width: 768px) and (max-width: 900px) {
+  .navbar__wordmark {
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+  }
+
+  .navbar__menu {
+    gap: 0.35rem;
+  }
+
+  .navbar__link {
+    padding-inline: 0.45rem;
+    font-size: 0.78rem;
+  }
+
+  .navbar__cta {
+    padding-inline: 0.7rem;
+    font-size: 0.78rem;
+  }
+}
