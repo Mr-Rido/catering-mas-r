@@ -263,19 +263,21 @@ function renderCart() {
 }
 
 function renderCartItem(item) {
+  const id = escapeHtml(item.id);
+  const name = escapeHtml(item.name);
   return `
-    <div class="cart-item" data-id="${item.id}">
+    <div class="cart-item" data-id="${id}">
       <div class="cart-item__info">
-        <p class="cart-item__name">${item.name}</p>
+        <p class="cart-item__name">${name}</p>
         <p class="cart-item__price">${formatRupiah(item.price)}/porsi</p>
         <p class="cart-item__subtotal">${formatRupiah(item.price * item.qty)}</p>
       </div>
       <div>
         <div class="cart-item__controls">
-          <button class="qty-btn qty-btn--minus" data-id="${item.id}" aria-label="Kurangi porsi">−</button>
+          <button class="qty-btn qty-btn--minus" data-id="${id}" aria-label="Kurangi porsi">−</button>
           <span class="cart-item__qty">${item.qty}</span>
-          <button class="qty-btn qty-btn--plus"  data-id="${item.id}" aria-label="Tambah porsi">+</button>
-          <button class="cart-item__remove" data-id="${item.id}" aria-label="Hapus dari keranjang">
+          <button class="qty-btn qty-btn--plus" data-id="${id}" aria-label="Tambah porsi">+</button>
+          <button class="cart-item__remove" data-id="${id}" aria-label="Hapus dari keranjang">
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
             </svg>
