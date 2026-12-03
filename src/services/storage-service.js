@@ -1,7 +1,8 @@
 const KEYS = {
   products: 'catering_products',
   cart: 'catering_cart',
-  orders: 'catering_orders'
+  orders: 'catering_orders',
+  categories: 'catering_categories'
 };
 
 const readErrors = new Set();
@@ -56,6 +57,9 @@ export const StorageService = {
 
   getOrders() { return getCollection('orders'); },
   saveOrders(list) { return set(KEYS.orders, list); },
+
+  getCategories() { return getCollection('categories'); },
+  saveCategories(list) { return set(KEYS.categories, list); },
 
   seedProducts(seeds) {
     const stored = get(KEYS.products);
