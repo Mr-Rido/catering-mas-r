@@ -162,8 +162,11 @@
   }
 
   .cart-fab {
-    right: 1rem;
-    bottom: calc(5rem + env(safe-area-inset-bottom));
+    display: none;
+  }
+
+  #featuredProducts.products-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
