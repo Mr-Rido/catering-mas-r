@@ -290,3 +290,38 @@
   color: var(--clr-forest);
   font-weight: 600;
 }
+
+
+
+/* Consistent checkout form sizing across devices */
+.checkout-layout,
+.checkout-form-col,
+.checkout-summary-col,
+.checkout-card { min-width: 0; }
+.checkout-card { width: 100%; }
+.checkout-card .form-control { min-height: 46px; }
+.checkout-card textarea.form-control { min-height: 104px; }
+.form-help { margin: -.25rem 0 .85rem; color: var(--clr-muted); font-size: .8rem; line-height: 1.55; }
+.schedule-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.order-total-row span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+@media (max-width: 767px) {
+  .checkout-layout { display: flex; flex-direction: column; gap: 1rem; }
+  .checkout-form-col,
+  .checkout-summary-col { width: 100%; }
+  .checkout-card { padding: clamp(.9rem, 4vw, 1.25rem); }
+  .checkout-card__title { font-size: 1.3rem; }
+  .radio-group { display: grid; grid-template-columns: minmax(0, 1fr); gap: .8rem; }
+  .radio-option { align-items: flex-start; line-height: 1.45; }
+  .schedule-fields { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+  .order-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .25rem .65rem; }
+  .order-item__name { grid-column: 1 / -1; }
+  .order-item__price { text-align: right; }
+  .order-total-row { gap: .75rem; }
+  .order-total-row span:first-child { min-width: 0; }
+  .order-total-row span:last-child { white-space: nowrap; }
+  #submitOrder { min-height: 48px; }
+}
+@media (max-width: 380px) {
+  .checkout-card { padding: .85rem; }
+  .order-total-row { font-size: .82rem; }
+}

@@ -7,7 +7,7 @@ import { getCartTotals, validateCart } from '../services/cart-service.js';
 import { createOrder, payOrder, getOrderById, PAYMENT_STATUS } from '../services/order-service.js';
 import { APP_CONFIG } from '../config.js';
 import { formatRupiah } from '../utils/formatter.js';
-import { getLocalDate, getLocalTime, validateScheduledDelivery } from '../utils/schedule-validator.js';
+import { getLocalDate, getLocalTime, validateDineInArrival } from '../utils/schedule-validator.js';
 
 const SERVICE = APP_CONFIG.serviceTypes;
 let submitting = false;
@@ -28,7 +28,6 @@ function init() {
   }
 
   bindServiceOptions();
-  bindDeliverySchedule();
   bindForm();
   renderSummary();
   setMinimumScheduleDate();
@@ -80,7 +79,7 @@ function renderSummary() {
   const note = document.getElementById('summaryMinNote');
   if (note) note.textContent = orderType === SERVICE.DELIVERY
     ? `Delivery minimal ${APP_CONFIG.minimumOrder.delivery} porsi total. Biaya pengiriman tetap Rp15.000.`
-    : `Dine-in minimal ${APP_CONFIG.minimumOrder.dineIn} porsi total. Datang langsung, tanpa reservasi.`;
+    : `Dine-in minimal ${APP_CONFIG.minimumOrder.dineIn} porsi total. Pilih tanggal hari ini dan jam kedatangan.`;
 
   updateCustomerCartCount();
   updateRequirementWarning();
@@ -92,36 +91,25 @@ function bindServiceOptions() {
       const delivery = radio.checked && radio.value === SERVICE.DELIVERY;
       document.getElementById('addressGroup')?.classList.toggle('hidden', !delivery);
       document.getElementById('deliveryScheduleGroup')?.classList.toggle('hidden', !delivery);
+      document.getElementById('dineInScheduleGroup')?.classList.toggle('hidden', delivery);
       if (!delivery) {
         document.getElementById('custAddress').value = '';
-        document.getElementById('scheduledDate').value = '';
-        document.getElementById('scheduledTime').value = '';
-        document.querySelector('input[name="deliveryMode"][value="asap"]').checked = true;
-        document.getElementById('scheduleFields')?.classList.add('hidden');
+        document.getElementById('dineInDate').value = getLocalDate();
+        document.getElementById('dineInTime').value = '';
+      } else {
+        document.getElementById('dineInDate').value = getLocalDate();
+        document.getElementById('dineInTime').value = '';
       }
       renderSummary();
     });
   });
 }
 
-function bindDeliverySchedule() {
-  document.querySelectorAll('input[name="deliveryMode"]').forEach(radio => {
-    radio.addEventListener('change', () => {
-      const scheduled = radio.checked && radio.value === 'scheduled';
-      document.getElementById('scheduleFields')?.classList.toggle('hidden', !scheduled);
-      document.getElementById('scheduledDate').required = scheduled;
-      document.getElementById('scheduledTime').required = scheduled;
-      clearFieldError('scheduledDateError', 'scheduledDate');
-      clearFieldError('scheduledTimeError', 'scheduledTime');
-    });
-  });
-}
-
 function setMinimumScheduleDate() {
-  const date = document.getElementById('scheduledDate');
-  if (!date) return;
-  date.min = getLocalDate();
-  date.value = getLocalDate();
+  const dineDate = document.getElementById('dineInDate');
+  const dineTime = document.getElementById('dineInTime');
+  if (dineDate) { dineDate.min = getLocalDate(); dineDate.max = getLocalDate(); dineDate.value = getLocalDate(); }
+  if (dineTime) dineTime.min = getLocalTime();
 }
 
 function bindForm() {
@@ -149,9 +137,9 @@ function collectFormData() {
     customerPhone: document.getElementById('custPhone').value.trim().replace(/[\s-]/g, ''),
     orderType: checked('orderType'),
     address: document.getElementById('custAddress').value.trim(),
-    deliveryMode: checked('deliveryMode') || 'asap',
-    scheduledDate: document.getElementById('scheduledDate').value,
-    scheduledTime: document.getElementById('scheduledTime').value,
+    deliveryMode: 'asap',
+    dineInDate: document.getElementById('dineInDate').value,
+    dineInTime: document.getElementById('dineInTime').value,
     note: document.getElementById('orderNote').value.trim()
   };
 }
@@ -179,21 +167,19 @@ function validateForm(data) {
     valid = false;
   }
 
-  if (data.orderType === SERVICE.DELIVERY && data.deliveryMode === 'scheduled') {
-    const dateInput = document.getElementById('scheduledDate');
-    const timeInput = document.getElementById('scheduledTime');
-    const scheduleError = validateScheduledDelivery(data.scheduledDate, data.scheduledTime);
+  if (data.orderType === SERVICE.DINE_IN) {
+    const scheduleError = validateDineInArrival(data.dineInDate, data.dineInTime);
     if (scheduleError) {
-      const errorId = !data.scheduledDate || data.scheduledDate < getLocalDate()
-        ? 'scheduledDateError'
-        : 'scheduledTimeError';
-      const inputId = errorId === 'scheduledDateError' ? 'scheduledDate' : 'scheduledTime';
-      fieldError(errorId, scheduleError, inputId);
+      const errorId = !data.dineInDate || data.dineInDate !== getLocalDate()
+        ? 'dineInDateError'
+        : 'dineInTimeError';
+      fieldError(errorId, scheduleError, errorId === 'dineInDateError' ? 'dineInDate' : 'dineInTime');
       valid = false;
     }
-    if (dateInput) dateInput.min = getLocalDate();
-    if (timeInput && data.scheduledDate === getLocalDate()) timeInput.min = getLocalTime();
-    else if (timeInput) timeInput.removeAttribute('min');
+    const dineDate = document.getElementById('dineInDate');
+    const dineTime = document.getElementById('dineInTime');
+    if (dineDate) { dineDate.min = getLocalDate(); dineDate.max = getLocalDate(); }
+    if (dineTime) dineTime.min = getLocalTime();
   }
   return valid;
 }
@@ -280,9 +266,9 @@ function submitOrder(data) {
       customerPhone: data.customerPhone,
       orderType: data.orderType,
       address: data.orderType === SERVICE.DELIVERY ? data.address : null,
-      deliveryMode: data.orderType === SERVICE.DELIVERY ? data.deliveryMode : null,
-      scheduledFor: data.orderType === SERVICE.DELIVERY && data.deliveryMode === 'scheduled'
-        ? `${data.scheduledDate}T${data.scheduledTime}`
+      deliveryMode: data.orderType === SERVICE.DELIVERY ? 'automatic' : null,
+      scheduledFor: data.orderType === SERVICE.DINE_IN
+        ? `${data.dineInDate}T${data.dineInTime}`
         : null,
       note: data.note || null,
       items,

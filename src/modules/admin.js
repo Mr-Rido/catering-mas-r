@@ -5,7 +5,7 @@ import {
 } from '../services/product-service.js';
 import {
   getAllOrders, getOrderById, getAllowedNextStatuses,
-  updateOrderStatus, ORDER_STATUS, PAYMENT_STATUS
+  updateOrderStatus, updateDeliveryEstimate, ORDER_STATUS, PAYMENT_STATUS
 } from '../services/order-service.js';
 import { formatRupiah, formatDate } from '../utils/formatter.js';
 import { ensureCategories, getCategories, saveCategory, deleteCategory } from '../services/category-service.js';
@@ -605,6 +605,7 @@ function openOrderDetail(orderId) {
           <p style="text-transform:capitalize;">${isDelivery ? 'Delivery' : 'Dine-in'}</p>
         </div>
         ${addressRow}
+        ${isDelivery ? `<div class="order-detail-item" style="grid-column:1/-1;"><label>Estimasi Pengantaran</label><p>${escapeHtml(order.estimatedDeliveryAt ? formatDateTimeLocal(order.estimatedDeliveryAt) : 'Belum ditentukan')}</p></div>` : `<div class="order-detail-item"><label>Jadwal Kedatangan</label><p>${escapeHtml(order.scheduledFor ? order.scheduledFor.replace('T', ' ') : '-')}</p></div>`}
         ${noteRow}
       </div>
     </div>
@@ -651,6 +652,7 @@ function openOrderDetail(orderId) {
       </table>
     </div>
 
+    ${isDelivery ? `<form id="deliveryEstimateForm" class="delivery-estimate-form"><label for="deliveryEstimateInput">Ubah estimasi pengantaran</label><input class="form-control" id="deliveryEstimateInput" type="datetime-local" value="${escapeHtml(toLocalDateTimeInput(order.estimatedDeliveryAt))}" required /><button class="btn btn--outline btn--sm" type="submit">Simpan estimasi</button><small>Estimasi awal otomatis 3 jam setelah pesanan dibuat.</small></form>` : ''}
     <div style="margin-top:1.5rem;">
       <label style="font-size:0.75rem;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--clr-muted);display:block;margin-bottom:0.5rem;">Perbarui Status</label>
       <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
@@ -665,6 +667,17 @@ function openOrderDetail(orderId) {
       </div>
     </div>
   `;
+
+  content.querySelector('#deliveryEstimateForm')?.addEventListener('submit', event => {
+    event.preventDefault();
+    const value = document.getElementById('deliveryEstimateInput').value;
+    if (updateDeliveryEstimate(order.id, value)) {
+      openOrderDetail(order.id);
+      showToast('Estimasi pengantaran diperbarui.', 'success');
+    } else {
+      showToast('Estimasi harus berupa waktu mendatang.', 'warning');
+    }
+  });
 
   // Status buttons di dalam modal
   content.querySelectorAll('[data-set-status]').forEach(btn => {
@@ -683,6 +696,21 @@ function openOrderDetail(orderId) {
   document.getElementById('orderModal').classList.add('active');
 }
 
+function toLocalDateTimeInput(value) {
+  if (!value) return '';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+}
+
+function formatDateTimeLocal(value) {
+  if (!value) return '-';
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? '-' : new Intl.DateTimeFormat('id-ID', {
+    dateStyle: 'medium', timeStyle: 'short'
+  }).format(date);
+}
+
 function closeOrderModal() {
   document.getElementById('orderModal').classList.remove('active');
 }
@@ -694,6 +722,8 @@ function statusClass(status) {
     [ORDER_STATUS.AWAITING_CONFIRMATION]: 'pending',
     [ORDER_STATUS.CONFIRMED]: 'process',
     [ORDER_STATUS.PROCESS]: 'process',
+    [ORDER_STATUS.OUT_FOR_DELIVERY]: 'process',
+    [ORDER_STATUS.RECEIVED]: 'done',
     [ORDER_STATUS.DONE]: 'done',
     [ORDER_STATUS.REJECTED]: 'cancel',
     [ORDER_STATUS.CANCELLED]: 'cancel'

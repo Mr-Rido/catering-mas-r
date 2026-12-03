@@ -5,6 +5,8 @@ export const ORDER_STATUS = Object.freeze({
   AWAITING_CONFIRMATION: 'Menunggu konfirmasi',
   CONFIRMED: 'Dikonfirmasi',
   PROCESS: 'Diproses',
+  OUT_FOR_DELIVERY: 'Dalam pengantaran',
+  RECEIVED: 'Diterima',
   DONE: 'Selesai',
   REJECTED: 'Ditolak',
   CANCELLED: 'Dibatalkan'
@@ -15,11 +17,13 @@ export const PAYMENT_STATUS = Object.freeze({
   PAID: 'Berhasil (Simulasi)'
 });
 
-const STATUS_TRANSITIONS = {
+const COMMON_TRANSITIONS = {
   [ORDER_STATUS.AWAITING_PAYMENT]: [ORDER_STATUS.CANCELLED],
   [ORDER_STATUS.AWAITING_CONFIRMATION]: [ORDER_STATUS.CONFIRMED, ORDER_STATUS.REJECTED],
   [ORDER_STATUS.CONFIRMED]: [ORDER_STATUS.PROCESS, ORDER_STATUS.CANCELLED],
   [ORDER_STATUS.PROCESS]: [ORDER_STATUS.DONE],
+  [ORDER_STATUS.OUT_FOR_DELIVERY]: [ORDER_STATUS.RECEIVED],
+  [ORDER_STATUS.RECEIVED]: [],
   [ORDER_STATUS.DONE]: [],
   [ORDER_STATUS.REJECTED]: [],
   [ORDER_STATUS.CANCELLED]: []
@@ -56,13 +60,13 @@ export function createOrder(payload) {
   if (!payload || !Array.isArray(payload.items) || !payload.items.length) {
     throw new TypeError('Data pesanan tidak lengkap.');
   }
-
   const orders = StorageService.getOrders();
   if (StorageService.hasReadError('orders')) {
     throw new Error('Data pesanan di browser rusak dan tidak dapat diubah otomatis.');
   }
   if (!Array.isArray(orders)) throw new Error('Data pesanan tidak dapat dibaca.');
 
+  const createdAt = new Date().toISOString();
   const order = {
     ...payload,
     id: generateOrderId(orders),
@@ -70,7 +74,10 @@ export function createOrder(payload) {
     paymentStatus: PAYMENT_STATUS.UNPAID,
     paymentMethod: null,
     paidAt: null,
-    createdAt: new Date().toISOString()
+    createdAt,
+    ...(payload.orderType === 'delivery' ? {
+      estimatedDeliveryAt: payload.estimatedDeliveryAt || new Date(Date.parse(createdAt) + 3 * 60 * 60 * 1000).toISOString()
+    } : {})
   };
 
   if (!StorageService.saveOrders([...orders, order])) {
@@ -93,12 +100,8 @@ export function payOrder(orderId) {
   if (!Array.isArray(orders)) return false;
   const index = orders.findIndex(order => order.id === orderId);
   if (index === -1) return false;
-
   const order = normalizeOrder(orders[index]);
-  if (order.status !== ORDER_STATUS.AWAITING_PAYMENT || order.paymentStatus !== PAYMENT_STATUS.UNPAID) {
-    return false;
-  }
-
+  if (order.status !== ORDER_STATUS.AWAITING_PAYMENT || order.paymentStatus !== PAYMENT_STATUS.UNPAID) return false;
   return saveUpdatedOrder(orders, index, {
     paymentStatus: PAYMENT_STATUS.PAID,
     paymentMethod: 'Simulasi',
@@ -109,7 +112,11 @@ export function payOrder(orderId) {
 
 export function getAllowedNextStatuses(order) {
   const current = normalizeOrder(order);
-  return STATUS_TRANSITIONS[current.status] || [];
+  if (current.orderType === 'delivery') {
+    if (current.status === ORDER_STATUS.PROCESS) return [ORDER_STATUS.OUT_FOR_DELIVERY];
+    if (current.status === ORDER_STATUS.OUT_FOR_DELIVERY) return [ORDER_STATUS.RECEIVED];
+  }
+  return COMMON_TRANSITIONS[current.status] || [];
 }
 
 export function updateOrderStatus(orderId, status) {
@@ -117,10 +124,21 @@ export function updateOrderStatus(orderId, status) {
   if (!Array.isArray(orders)) return false;
   const index = orders.findIndex(order => order.id === orderId);
   if (index === -1) return false;
-
   const current = normalizeOrder(orders[index]);
   if (!getAllowedNextStatuses(current).includes(status)) return false;
   if (current.status === ORDER_STATUS.AWAITING_CONFIRMATION && current.paymentStatus !== PAYMENT_STATUS.PAID) return false;
-
   return saveUpdatedOrder(orders, index, { status });
+}
+
+export function updateDeliveryEstimate(orderId, dateTime) {
+  const value = Date.parse(dateTime);
+  if (!Number.isFinite(value) || value <= Date.now()) return false;
+  const orders = StorageService.getOrders();
+  if (!Array.isArray(orders)) return false;
+  const index = orders.findIndex(order => order.id === orderId && order.orderType === 'delivery');
+  if (index === -1) return false;
+  return saveUpdatedOrder(orders, index, {
+    estimatedDeliveryAt: new Date(value).toISOString(),
+    estimateManuallyUpdated: true
+  });
 }

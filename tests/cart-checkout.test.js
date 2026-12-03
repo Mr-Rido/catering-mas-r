@@ -122,3 +122,12 @@ test('jadwal delivery mewajibkan tanggal dan waktu', async () => {
   const { validateScheduledDelivery } = await import('../src/utils/schedule-validator.js');
   assert.match(validateScheduledDelivery('', '', new Date()), /wajib diisi/);
 });
+
+test('jadwal dine-in wajib hari ini dan setelah waktu sekarang', async () => {
+  const { getLocalDate, validateDineInArrival } = await import('../src/utils/schedule-validator.js');
+  const now = new Date(2026, 11, 3, 14, 30);
+  assert.match(validateDineInArrival('', '', now), /wajib diisi/);
+  assert.match(validateDineInArrival('2026-12-04', '16:00', now), /hanya dapat dipilih untuk hari ini/);
+  assert.match(validateDineInArrival('2026-12-03', '14:30', now), /setelah waktu sekarang/);
+  assert.equal(validateDineInArrival(getLocalDate(now), '14:31', now), '');
+});
