@@ -4,7 +4,7 @@ import { initCustomerNavigation, updateCustomerCartCount } from '../components/c
 import { StorageService } from '../services/storage-service.js';
 import { ensureProducts } from '../services/product-service.js';
 import { getCartTotals, validateCart } from '../services/cart-service.js';
-import { createOrder } from '../services/order-service.js';
+import { createOrder, payOrder, getOrderById, PAYMENT_STATUS } from '../services/order-service.js';
 import { APP_CONFIG } from '../config.js';
 import { formatRupiah } from '../utils/formatter.js';
 import { getLocalDate, getLocalTime, validateScheduledDelivery } from '../utils/schedule-validator.js';
@@ -315,7 +315,37 @@ function showSuccessState(order, cartCleared) {
     ? 'Pesanan tersimpan dan menunggu pembayaran simulasi.'
     : 'Pesanan tersimpan, tetapi keranjang belum dapat dibersihkan. Jangan buat pesanan yang sama lagi.';
   updateCustomerCartCount();
+  document.getElementById('payOrderButton')?.addEventListener('click', () => handleSimulatedPayment(order.id));
   window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function handleSimulatedPayment(orderId) {
+  const button = document.getElementById('payOrderButton');
+  const result = document.getElementById('paymentResult');
+  if (!payOrder(orderId)) {
+    const current = getOrderById(orderId);
+    if (current?.paymentStatus === PAYMENT_STATUS.PAID) {
+      button.disabled = true;
+      button.textContent = 'Pembayaran Berhasil';
+      result?.classList.remove('hidden');
+      if (result) result.textContent = 'Pembayaran simulasi sudah berhasil. Pesanan menunggu konfirmasi admin.';
+      return;
+    }
+    if (result) {
+      result.textContent = 'Pembayaran tidak dapat diproses. Silakan buka halaman Pesanan untuk memeriksa statusnya.';
+      result.classList.remove('hidden');
+    }
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = 'Pembayaran Berhasil';
+  if (result) {
+    result.textContent = 'Pembayaran simulasi berhasil. Pesanan sekarang menunggu konfirmasi admin.';
+    result.classList.remove('hidden');
+  }
+  const message = document.getElementById('successMessage');
+  if (message) message.textContent = 'Pembayaran simulasi berhasil. Admin akan memeriksa dan mengonfirmasi pesanan Anda.';
 }
 
 function handleStorageChange(event) {
