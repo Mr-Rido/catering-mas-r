@@ -22,6 +22,16 @@ function get(key) {
   }
 }
 
+function getCollection(name) {
+  const value = get(KEYS[name]);
+  if (value === null) return [];
+  if (!Array.isArray(value)) {
+    readErrors.add(KEYS[name]);
+    return [];
+  }
+  return value;
+}
+
 function set(key, value) {
   if (readErrors.has(key)) return false;
   try {
@@ -37,21 +47,26 @@ export const StorageService = {
     return readErrors.has(KEYS[collection]);
   },
 
-  getProducts() { return get(KEYS.products) || []; },
+  getProducts() { return getCollection('products'); },
   saveProducts(list) { return set(KEYS.products, list); },
 
-  getCart() { return get(KEYS.cart) || []; },
+  getCart() { return getCollection('cart'); },
   saveCart(cart) { return set(KEYS.cart, cart); },
   clearCart() { return set(KEYS.cart, []); },
 
-  getOrders() { return get(KEYS.orders) || []; },
+  getOrders() { return getCollection('orders'); },
   saveOrders(list) { return set(KEYS.orders, list); },
 
   seedProducts(seeds) {
-    const existing = get(KEYS.products);
+    const stored = get(KEYS.products);
     if (readErrors.has(KEYS.products)) return false;
+    if (stored !== null && !Array.isArray(stored)) {
+      readErrors.add(KEYS.products);
+      return false;
+    }
+    const existing = stored || [];
 
-    if (!Array.isArray(existing) || !existing.length) {
+    if (!existing.length) {
       return set(KEYS.products, seeds);
     }
 
