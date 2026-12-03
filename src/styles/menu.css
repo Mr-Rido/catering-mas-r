@@ -407,3 +407,34 @@
 @media (max-width: 359px) {
   #productGrid.products-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+
+
+/* Product cards: prevent price, availability and add button clipping */
+#productGrid.products-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.card--product { min-width: 0; height: 100%; display: flex; flex-direction: column; }
+.card--product .card__image { width: 100%; aspect-ratio: 4 / 3; overflow: hidden; }
+.card--product .card__image img,
+.card--product .product-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.card--product .card__body { display: flex; flex: 1; flex-direction: column; min-width: 0; padding: clamp(.8rem, 1.5vw, 1.25rem); }
+.card--product .card__body > div:first-child { gap: .4rem; min-width: 0; flex-wrap: wrap; }
+.card--product .badge { max-width: 100%; white-space: normal; }
+.card--product .card__title { overflow-wrap: anywhere; }
+.card--product .card__footer { display: flex; align-items: center; justify-content: space-between; gap: .65rem; flex-wrap: wrap; margin-top: auto; padding-top: .9rem; }
+.card--product .card__price { min-width: 0; overflow-wrap: anywhere; font-size: clamp(.85rem, 1.2vw, 1rem); }
+.card--product .card__footer .btn { flex: 0 0 auto; white-space: nowrap; }
+@media (max-width: 1023px) {
+  #productGrid.products-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 479px) {
+  #productGrid.products-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
+  .card--product .card__body { padding: .7rem; }
+  .card--product .card__title { font-size: .9rem; line-height: 1.35; }
+  .card--product .card__desc { font-size: .75rem; line-height: 1.45; }
+  .card--product .card__footer { align-items: stretch; flex-direction: column; gap: .55rem; }
+  .card--product .card__footer .btn { width: 100%; justify-content: center; }
+  .card--product .badge { font-size: .62rem; padding: .18rem .4rem; }
+}
+@media (max-width: 359px) {
+  #productGrid.products-grid { grid-template-columns: minmax(0, 1fr); }
+}
