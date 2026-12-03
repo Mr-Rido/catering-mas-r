@@ -48,7 +48,9 @@ function statusDescription(status) {
     [ORDER_STATUS.AWAITING_CONFIRMATION]: 'Pembayaran tercatat. Pesanan menunggu pemeriksaan admin.',
     [ORDER_STATUS.CONFIRMED]: 'Admin telah mengonfirmasi pesanan Anda.',
     [ORDER_STATUS.PROCESS]: 'Pesanan sedang disiapkan.',
-    [ORDER_STATUS.DONE]: 'Pesanan telah selesai.',
+    [ORDER_STATUS.OUT_FOR_DELIVERY]: 'Pesanan sedang dalam perjalanan menuju alamat Anda.',
+    [ORDER_STATUS.RECEIVED]: 'Pesanan telah diterima.',
+    [ORDER_STATUS.DONE]: 'Pesanan dine-in telah selesai.',
     [ORDER_STATUS.REJECTED]: 'Pesanan tidak dapat dipenuhi oleh admin.',
     [ORDER_STATUS.CANCELLED]: 'Pesanan telah dibatalkan.'
   }[status] || 'Status pesanan belum tersedia.';
@@ -145,7 +147,9 @@ function showTrackedOrder(order) {
     ORDER_STATUS.AWAITING_CONFIRMATION,
     ORDER_STATUS.CONFIRMED,
     ORDER_STATUS.PROCESS,
-    ORDER_STATUS.DONE
+    ...(order.orderType === 'delivery'
+      ? [ORDER_STATUS.OUT_FOR_DELIVERY, ORDER_STATUS.RECEIVED]
+      : [ORDER_STATUS.DONE])
   ];
   const terminal = [ORDER_STATUS.REJECTED, ORDER_STATUS.CANCELLED].includes(order.status);
   const activeIndex = timeline.indexOf(order.status);
@@ -174,7 +178,7 @@ function showTrackedOrder(order) {
       <div><span>Tanggal dibuat</span><strong>${escapeHtml(formatOrderDate(order.createdAt))}</strong></div>
       <div><span>Pembayaran</span><strong>${escapeHtml(order.paymentStatus || PAYMENT_STATUS.UNPAID)}</strong></div>
       <div><span>Jenis pesanan</span><strong>${order.orderType === 'delivery' ? 'Delivery' : 'Dine-in'}</strong></div>
-      <div><span>Jadwal</span><strong>${escapeHtml(order.scheduledFor ? order.scheduledFor.replace('T', ' ') : order.deliveryMode === 'asap' ? 'Secepatnya' : 'Datang langsung')}</strong></div>
+      <div><span>${order.orderType === 'delivery' ? 'Estimasi pengantaran' : 'Jadwal kedatangan'}</span><strong>${escapeHtml(order.orderType === 'delivery' ? formatOrderDate(order.estimatedDeliveryAt) : order.scheduledFor ? order.scheduledFor.replace('T', ' ') : '-')}</strong></div>
       ${order.orderType === 'delivery' ? `<div class="orders-detail__wide"><span>Alamat</span><strong>${escapeHtml(order.address)}</strong></div>` : ''}
     </div>
     <h3>Rincian menu</h3>
