@@ -6,12 +6,12 @@
   <meta name="description" content="Catering Mas R — Layanan catering premium untuk keluarga, perusahaan, dan acara spesial Anda." />
   <title>Catering Mas R — Thoughtfully Prepared, Beautifully Served</title>
 
-  <!-- Fonts -->
+  
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
 
-  <!-- Styles: design system → responsive → page -->
+  
   <link rel="stylesheet" href="./src/styles/main.css" />
   <link rel="stylesheet" href="./src/styles/responsive.css" />
   <link rel="stylesheet" href="./src/styles/home.css" />
@@ -19,16 +19,15 @@
 </head>
 <body>
 
-  <!-- Navbar -->
+  
   <div id="customerNavigation"></div>
-
 
   <main>
 
-    <!-- Hero editorial -->
+    
     <section class="hero-ed" id="hero-top" aria-labelledby="heroHeadline">
 
-      <!-- Left: text content -->
+      
       <div class="hero-ed__content">
         <div class="hero-ed__eyebrow">
           <span class="hero-ed__eyebrow-line" aria-hidden="true"></span>
@@ -54,12 +53,12 @@
         </div>
       </div>
 
-      <!-- Right: visual hero -->
+      
       <div class="hero-ed__visual">
         <div class="hero-ed__img-frame">
           <img src="./images/main.jpg" alt="Sajian catering pilihan Catering Mas R" class="hero-ed__img" />
 
-          <!-- Badge inside frame, no overflow collision -->
+          
           <div class="hero-ed__badge" aria-hidden="true">
             <span class="hero-ed__badge-num">10+</span>
             <span class="hero-ed__badge-label">Menu Pilihan</span>
@@ -71,7 +70,7 @@
 
     </section>
 
-    <!-- Categories -->
+    
     <section class="section section--white" aria-labelledby="categoriesTitle">
       <div class="container">
         <div class="section__header">
@@ -82,7 +81,7 @@
         </div>
 
         <div class="categories-grid">
-          <!-- Individual Meals -->
+          
           <article class="category-card">
             <div class="category-card__icon" aria-hidden="true">
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
@@ -93,7 +92,7 @@
             <p class="category-card__desc">Paket nasi box dan menu personal untuk pesanan harian karyawan atau individu.</p>
           </article>
 
-          <!-- Corporate Catering -->
+          
           <article class="category-card">
             <div class="category-card__icon" aria-hidden="true">
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
@@ -104,7 +103,7 @@
             <p class="category-card__desc">Solusi makan siang profesional untuk pertemuan bisnis, seminar, dan karyawan perusahaan.</p>
           </article>
 
-          <!-- Family Gathering -->
+          
           <article class="category-card">
             <div class="category-card__icon" aria-hidden="true">
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
@@ -115,7 +114,7 @@
             <p class="category-card__desc">Hidangan hangat dan beragam untuk momen kebersamaan keluarga yang berkesan.</p>
           </article>
 
-          <!-- Food & Beverages -->
+          
           <article class="category-card">
             <div class="category-card__icon" aria-hidden="true">
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
@@ -129,7 +128,7 @@
       </div>
     </section>
 
-    <!-- Featured Menu -->
+    
     <section class="section section--ivory" aria-labelledby="featuredTitle">
       <div class="container">
         <div class="section__header">
@@ -139,7 +138,7 @@
           <p class="section__subtitle">Hidangan yang paling diminati, disiapkan dari bahan segar berkualitas setiap harinya.</p>
         </div>
 
-        <!-- JS renders product cards here -->
+        
         <div class="products-grid" id="featuredProducts" aria-live="polite">
           <div class="spinner"></div>
         </div>
@@ -150,7 +149,7 @@
       </div>
     </section>
 
-    <!-- Why Choose Us -->
+    
     <section id="about" class="section section--forest" aria-labelledby="whyTitle">
       <div class="container">
         <div class="section__header">
@@ -190,7 +189,7 @@
       </div>
     </section>
 
-    <!-- How to Order -->
+    
     <section class="section section--white" aria-labelledby="howTitle">
       <div class="container">
         <div class="section__header">
@@ -234,7 +233,7 @@
 
   </main>
 
-  <!-- Footer -->
+  
   <footer class="footer" id="contact" role="contentinfo">
     <div class="container">
       <div class="footer__grid">
@@ -278,10 +277,10 @@
     </div>
   </footer>
 
-  <!-- Toast container -->
+  
   <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
 
-  <!-- Entry point: home -->
+  
   <script type="module" src="./src/main.js"></script>
 </body>
 </html>
