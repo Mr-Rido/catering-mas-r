@@ -525,3 +525,22 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+
+
+/* Desktop hero and featured menu proportions */
+@media (min-width: 1024px) {
+  .hero-ed {
+    min-height: min(760px, calc(100svh - var(--navbar-height)));
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, .98fr);
+  }
+  .hero-ed__content { padding-top: calc(var(--navbar-height) + clamp(2rem, 5vh, 4rem)); padding-bottom: clamp(2rem, 5vh, 4rem); }
+  .hero-ed__visual { min-height: 640px; }
+  .hero-ed__img-frame { inset: clamp(1.25rem, 2.5vw, 2.5rem); }
+  #featuredProducts.products-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(1rem, 1.8vw, 1.5rem); }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .hero-ed { min-height: 680px; }
+  .hero-ed__visual { min-height: 600px; }
+  #featuredProducts.products-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
