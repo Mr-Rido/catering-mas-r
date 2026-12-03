@@ -33,7 +33,7 @@ export function saveCategory(name, id = null) {
     const products = StorageService.getProducts();
     if (StorageService.hasReadError('products')) throw new Error('Data produk tidak dapat dibaca.');
     const previousName = categories[index].name;
-    const updatedProducts = products.map(product => product.category.toLocaleLowerCase('id') === previousName.toLocaleLowerCase('id') ? { ...product, category: cleanName } : product);
+    const updatedProducts = products.map(product => String(product.category || '').toLocaleLowerCase('id') === previousName.toLocaleLowerCase('id') ? { ...product, category: cleanName } : product);
     if (!StorageService.saveProducts(updatedProducts)) throw new Error('Nama kategori gagal diperbarui pada produk.');
     categories[index] = { ...categories[index], name: cleanName };
     if (!StorageService.saveCategories(categories)) {
@@ -52,6 +52,7 @@ export function deleteCategory(id) {
   const categories = ensureCategories();
   const category = categories.find(item => item.id === id);
   if (!category) return false;
+  if (categories.length === 1) throw new Error('Minimal harus ada satu kategori.');
   const products = StorageService.getProducts();
   if (StorageService.hasReadError('products')) throw new Error('Data produk tidak dapat dibaca.');
   if (products.some(product => !product.deleted && String(product.category || '').toLocaleLowerCase('id') === category.name.toLocaleLowerCase('id'))) throw new Error('Kategori masih digunakan produk. Pindahkan produk ke kategori lain terlebih dahulu.');
