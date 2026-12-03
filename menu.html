@@ -13,31 +13,13 @@
   <link rel="stylesheet" href="./src/styles/main.css" />
   <link rel="stylesheet" href="./src/styles/responsive.css" />
   <link rel="stylesheet" href="./src/styles/menu.css" />
+  <link rel="stylesheet" href="./src/styles/navigation.css" />
 </head>
 <body>
 
   <!-- Navbar -->
-  <nav class="navbar" id="navbar" role="navigation" aria-label="Navigasi utama">
-    <div class="container navbar__inner">
-      <a href="./index.html" class="navbar__brand" aria-label="Catering Mas R beranda">
-        <span class="navbar__wordmark">CATERING MAS R</span><span class="navbar__dot" aria-hidden="true">.</span>
-      </a>
-      <button class="navbar__toggle" id="navToggle"
-              aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="navMenu">
-        <span class="toggle-bar" aria-hidden="true"></span>
-        <span class="toggle-bar" aria-hidden="true"></span>
-        <span class="toggle-bar" aria-hidden="true"></span>
-      </button>
-      <div class="navbar__menu" id="navMenu" role="menu">
-        <ul class="navbar__list">
-          <li role="none"><a href="./index.html"       class="navbar__link"        role="menuitem">Home</a></li>
-          <li role="none"><a href="./menu.html"        class="navbar__link active" role="menuitem">Menu</a></li>
-          <li role="none"><a href="./index.html#about" class="navbar__link"        role="menuitem">Tentang Kami</a></li>
-        </ul>
-        <a href="./menu.html" class="btn btn--gold btn--sm navbar__cta">Pesan Sekarang</a>
-      </div>
-    </div>
-  </nav>
+  <div id="customerNavigation"></div>
+
 
   <main>
     <!-- Page header -->
@@ -84,7 +66,7 @@
   </main>
 
   <!-- Footer -->
-  <footer class="footer" role="contentinfo">
+  <footer class="footer" id="contact" role="contentinfo">
     <div class="container">
       <div class="footer__grid">
         <div>
@@ -162,7 +144,7 @@
         <span>Total</span>
         <span class="cart-subtotal__value" id="cartSubtotal">Rp 0</span>
       </div>
-      <p class="cart-note">Dine-in: min. 2 jenis menu berbeda · Delivery: min. 20 total porsi</p>
+      <p class="cart-note">Minimum dine-in 2 porsi total · delivery 20 porsi total</p>
       <a href="./checkout.html" class="btn btn--primary btn--full btn--lg" id="checkoutBtn">
         Lanjut ke Checkout
       </a>
