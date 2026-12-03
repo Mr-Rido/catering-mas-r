@@ -539,7 +539,7 @@ function openOrderDetail(orderId) {
             class="btn btn--outline btn--sm"
             data-set-status="${escapeHtml(s)}"
             data-order-id="${escapeHtml(order.id)}">
-            ${s}
+            ${escapeHtml(s)}
           </button>
         `).join('') || '<span class="text-muted text-sm">Tidak ada perubahan status lanjutan.</span>'}
       </div>
