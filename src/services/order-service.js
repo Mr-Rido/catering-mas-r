@@ -58,6 +58,9 @@ export function createOrder(payload) {
   }
 
   const orders = StorageService.getOrders();
+  if (StorageService.hasReadError('orders')) {
+    throw new Error('Data pesanan di browser rusak dan tidak dapat diubah otomatis.');
+  }
   if (!Array.isArray(orders)) throw new Error('Data pesanan tidak dapat dibaca.');
 
   const order = {
