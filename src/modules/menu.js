@@ -1,4 +1,3 @@
-// Menu page — katalog, search, filter, floating cart drawer
 import $ from 'jquery';
 import { initNavbar, initPageTransitions } from '../interactions/jquery.js';
 import { ensureProducts, getAllProducts } from '../services/product-service.js';
@@ -28,13 +27,11 @@ document.addEventListener('DOMContentLoaded', () => {
   setFooterYear();
 });
 
-// Copyright year
 function setFooterYear() {
   const el = document.getElementById('footerYear');
   if (el) el.textContent = `© ${new Date().getFullYear()} Catering Mas R. Seluruh hak dilindungi.`;
 }
 
-// ─── Filter logic ──────────────────────────────────────────────
 function filteredProducts() {
   return allProducts.filter(p => {
     const matchFilter = activeFilter === 'all' || p.category.toLowerCase() === activeFilter;
@@ -43,7 +40,6 @@ function filteredProducts() {
   });
 }
 
-// Search (jQuery)
 function initSearch() {
   $('#searchInput').on('input', function () {
     searchQuery = $(this).val().trim();
@@ -51,7 +47,6 @@ function initSearch() {
   });
 }
 
-// Filter buttons (jQuery)
 function initFilters() {
   $('.filter-btn').on('click', function () {
     $('.filter-btn').removeClass('active');
@@ -61,7 +56,6 @@ function initFilters() {
   });
 }
 
-// ─── Render products ───────────────────────────────────────────
 function renderProducts(products) {
   const $grid    = $('#productGrid');
   const $results = $('#menuResults');
@@ -138,7 +132,6 @@ function renderProductCard(p) {
     </article>`;
 }
 
-// ─── Cart Drawer ───────────────────────────────────────────────
 function initCartDrawer() {
   const fab     = document.getElementById('cartFab');
   const overlay = document.getElementById('cartOverlay');
@@ -181,7 +174,6 @@ function closeDrawer() {
   document.body.style.overflow = '';
 }
 
-// ─── Cart event delegation (jQuery) ───────────────────────────
 function initCartEvents() {
   // Add to cart — delegasi dari product grid
   $(document).on('click', '[data-add]', function () {
@@ -204,7 +196,6 @@ function initCartEvents() {
   });
 }
 
-// ─── Cart operations ───────────────────────────────────────────
 function addToCart(productId) {
   const product = allProducts.find(p => p.id === productId);
   if (!product || !product.available) return;
@@ -247,7 +238,6 @@ function removeFromCart(productId) {
   if (!cart.length) closeDrawer();
 }
 
-// ─── Render cart ───────────────────────────────────────────────
 function renderCart() {
   const cart      = StorageService.getCart();
   const totalQty  = cart.reduce((s, i) => s + i.qty, 0);
@@ -319,7 +309,6 @@ function renderCartItem(item) {
     </div>`;
 }
 
-// ─── Toast ─────────────────────────────────────────────────────
 function showToast(message, type = 'default') {
   const container = document.getElementById('toastContainer');
   if (!container) return;
