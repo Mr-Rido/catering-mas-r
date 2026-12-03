@@ -15,7 +15,7 @@ globalThis.window = { dispatchEvent() {} };
 const { StorageService } = await import('../src/services/storage-service.js');
 const {
   createOrder, getOrderById, getAllowedNextStatuses, payOrder,
-  updateOrderStatus, ORDER_STATUS, PAYMENT_STATUS
+  updateOrderStatus, updateDeliveryEstimate, ORDER_STATUS, PAYMENT_STATUS
 } = await import('../src/services/order-service.js');
 
 function setup() {
@@ -91,4 +91,43 @@ test('status pesanan lama Menunggu dinormalisasi tanpa mengubah data pembayaran'
     items: []
   }]);
   assert.equal(getOrderById('ORD-LEGACY').status, ORDER_STATUS.AWAITING_PAYMENT);
+});
+
+test('delivery memiliki estimasi otomatis tiga jam setelah dibuat', () => {
+  setup();
+  const order = createOrder({
+    customerName: 'Pelanggan Delivery', customerPhone: '081234567890', orderType: 'delivery',
+    items: [{ productId: 'P001', productName: 'Nasi', price: 30000, quantity: 20, subtotal: 600000 }],
+    subtotal: 600000, deliveryFee: 15000, total: 615000
+  });
+  assert.equal(Date.parse(order.estimatedDeliveryAt) - Date.parse(order.createdAt), 3 * 60 * 60 * 1000);
+});
+
+test('alur delivery wajib melalui dalam pengantaran lalu diterima', () => {
+  setup();
+  const order = createOrder({
+    customerName: 'Pelanggan Delivery', customerPhone: '081234567890', orderType: 'delivery',
+    items: [{ productId: 'P001', productName: 'Nasi', price: 30000, quantity: 20, subtotal: 600000 }],
+    subtotal: 600000, deliveryFee: 15000, total: 615000
+  });
+  payOrder(order.id);
+  assert.equal(updateOrderStatus(order.id, ORDER_STATUS.CONFIRMED), true);
+  assert.equal(updateOrderStatus(order.id, ORDER_STATUS.PROCESS), true);
+  assert.deepEqual(getAllowedNextStatuses(getOrderById(order.id)), [ORDER_STATUS.OUT_FOR_DELIVERY]);
+  assert.equal(updateOrderStatus(order.id, ORDER_STATUS.OUT_FOR_DELIVERY), true);
+  assert.deepEqual(getAllowedNextStatuses(getOrderById(order.id)), [ORDER_STATUS.RECEIVED]);
+  assert.equal(updateOrderStatus(order.id, ORDER_STATUS.RECEIVED), true);
+});
+
+test('admin dapat mengubah estimasi delivery ke waktu mendatang', () => {
+  setup();
+  const order = createOrder({
+    customerName: 'Pelanggan Delivery', customerPhone: '081234567890', orderType: 'delivery',
+    items: [{ productId: 'P001', productName: 'Nasi', price: 30000, quantity: 20, subtotal: 600000 }],
+    subtotal: 600000, deliveryFee: 15000, total: 615000
+  });
+  const newEstimate = new Date(Date.now() + 5 * 60 * 60 * 1000).toISOString();
+  assert.equal(updateDeliveryEstimate(order.id, newEstimate), true);
+  assert.equal(getOrderById(order.id).estimateManuallyUpdated, true);
+  assert.equal(getOrderById(order.id).estimatedDeliveryAt, newEstimate);
 });
