@@ -43,7 +43,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initOrderFilter();
   refreshAll();
   window.addEventListener('storage', event => {
-    if (event.key === 'catering_orders') refreshAll();
+    if (!event.key || ['catering_orders', 'catering_products', 'catering_categories'].includes(event.key)) refreshAll();
   });
 });
 
