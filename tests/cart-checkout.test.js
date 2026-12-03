@@ -96,3 +96,8 @@ test('pesanan tersimpan dengan status pembayaran awal dan ID unik', () => {
   assert.equal(first.total, 30000);
   assert.equal(StorageService.getOrders().length, 2);
 });
+
+test('total yang melampaui batas integer aman ditolak', () => {
+  setup([{ id: 'P001', qty: Number.MAX_SAFE_INTEGER }]);
+  assert.equal(validateCart('dine-in').valid, false);
+});
