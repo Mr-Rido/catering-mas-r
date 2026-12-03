@@ -4,8 +4,7 @@ import { initNavbar, initPageTransitions } from '../interactions/jquery.js';
 import { ensureProducts, getAllProducts } from '../services/product-service.js';
 import { StorageService } from '../services/storage-service.js';
 import { formatRupiah } from '../utils/formatter.js';
-
-const MIN_QTY = 1; // minimal 1 porsi per menu, aturan minimum diatur di checkout
+import { initCustomerNavigation, updateCustomerCartCount } from '../components/customer-navigation.js';
 
 // State
 let allProducts  = [];
@@ -17,6 +16,7 @@ document.addEventListener('DOMContentLoaded', () => {
   ensureProducts();
   allProducts = getAllProducts();
 
+  initCustomerNavigation('menu');
   initPageTransitions();
   initNavbar();
   renderProducts(filteredProducts());
@@ -31,7 +31,7 @@ document.addEventListener('DOMContentLoaded', () => {
 // Copyright year
 function setFooterYear() {
   const el = document.getElementById('footerYear');
-  if (el) el.innerHTML = `&copy; ${new Date().getFullYear()} Catering Mas R. Seluruh hak dilindungi.`;
+  if (el) el.textContent = `© ${new Date().getFullYear()} Catering Mas R. Seluruh hak dilindungi.`;
 }
 
 // ─── Filter logic ──────────────────────────────────────────────
@@ -97,18 +97,23 @@ function resetFilter() {
 
 function renderProductCard(p) {
   const price      = formatRupiah(p.price);
+  const name = escapeHtml(p.name);
+  const category = escapeHtml(p.category);
+  const description = escapeHtml(p.description);
+  const productId = escapeHtml(p.id);
+  const image = safeImageSrc(p.image);
   const available  = p.available;
-  const imgHtml    = p.image
-    ? `<img src="${p.image}" alt="${p.name}" class="product-img" loading="lazy" />`
+  const imgHtml    = image
+    ? `<img src="${image}" alt="${name}" class="product-img" loading="lazy" />`
     : `<div class="img-placeholder img-placeholder--4x3" aria-hidden="true">
          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.2" stroke="currentColor">
            <path stroke-linecap="round" stroke-linejoin="round" d="m2.25 15.75 5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Zm10.5-11.25h.008v.008h-.008V8.25Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z" />
          </svg>
-         <span>${p.category}</span>
+         <span>${category}</span>
        </div>`;
 
   const actionBtn = available
-    ? `<button class="btn btn--primary btn--sm" data-add="${p.id}">+ Tambah</button>`
+    ? `<button class="btn btn--primary btn--sm" data-add="${productId}">+ Tambah</button>`
     : `<span class="card__unavailable-label">Tidak tersedia</span>`;
 
   const availBadge = available
@@ -116,15 +121,15 @@ function renderProductCard(p) {
     : `<span class="badge badge--unavailable">Habis</span>`;
 
   return `
-    <article class="card card--product card--reveal" data-id="${p.id}">
+    <article class="card card--product card--reveal" data-id="${productId}">
       <div class="card__image">${imgHtml}</div>
       <div class="card__body">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--sp-2);">
-          <span class="card__category">${p.category}</span>
+          <span class="card__category">${category}</span>
           ${availBadge}
         </div>
-        <h3 class="card__title">${p.name}</h3>
-        <p class="card__desc">${p.description}</p>
+        <h3 class="card__title">${name}</h3>
+        <p class="card__desc">${description}</p>
         <div class="card__footer">
           <span class="card__price">${price}</span>
           ${actionBtn}
@@ -249,6 +254,8 @@ function renderCart() {
   const subtotal  = cart.reduce((s, i) => s + i.price * i.qty, 0);
   const isEmpty   = !cart.length;
 
+  updateCustomerCartCount();
+
   // Update drawer header
   document.getElementById('cartCount')?.setAttribute('textContent', `${totalQty} item`);
   const countEl = document.getElementById('cartCount');
@@ -325,4 +332,15 @@ function showToast(message, type = 'default') {
     toast.style.transition = 'opacity 0.3s ease';
     setTimeout(() => toast.remove(), 300);
   }, 2500);
+}
+
+function escapeHtml(value = '') {
+  return String(value).replace(/[&<>"']/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[char]);
+}
+
+function safeImageSrc(value) {
+  const src = String(value || '');
+  return /^(https?:\/\/|\.\.?\/|\/)/i.test(src) ? escapeHtml(src) : '';
 }
