@@ -8,10 +8,12 @@ import {
   updateOrderStatus, ORDER_STATUS, PAYMENT_STATUS
 } from '../services/order-service.js';
 import { formatRupiah, formatDate } from '../utils/formatter.js';
+import { ensureCategories, getCategories, saveCategory, deleteCategory } from '../services/category-service.js';
 
 // ─── State ─────────────────────────────────────────────────────
 let orderFilterStatus = 'all';
-let editingProductId  = null; // null = tambah baru
+let editingProductId  = null;
+let editingCategoryId = null;
 
 function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, char => ({
@@ -28,12 +30,15 @@ function safeImageSrc(value) {
 document.addEventListener('DOMContentLoaded', () => {
   try {
     ensureProducts();
+    ensureCategories();
   } catch (error) {
     showToast(error.message || 'Data menu tidak dapat dibaca.', 'error');
   }
   initAdminSidebar();
   initPanelNav();
   initProductModal();
+  initCategoryManagement();
+  initExports();
   initOrderModal();
   initOrderFilter();
   refreshAll();
@@ -45,6 +50,8 @@ document.addEventListener('DOMContentLoaded', () => {
 function refreshAll() {
   updateStats();
   renderProductTable();
+  renderCategoryTable();
+  refreshProductCategoryOptions();
   renderOrderTable();
 }
 
@@ -233,9 +240,19 @@ function initProductModal() {
   });
 }
 
+function refreshProductCategoryOptions(selected = '') {
+  const select = document.getElementById('productCategory');
+  if (!select) return;
+  select.innerHTML = '<option value="">Pilih kategori</option>' + getCategories().map(category =>
+    `<option value="${escapeHtml(category.name)}">${escapeHtml(category.name)}</option>`
+  ).join('');
+  if (selected) select.value = selected;
+}
+
 function openAddProduct() {
   editingProductId = null;
   clearProductForm();
+  refreshProductCategoryOptions();
   document.getElementById('productModalTitle').textContent = 'Tambah Menu';
   document.getElementById('saveProductBtn').textContent    = 'Simpan Menu';
   document.getElementById('productModal').classList.add('active');
@@ -247,6 +264,7 @@ function openEditProduct(id) {
   if (!product) return;
 
   editingProductId = id;
+  refreshProductCategoryOptions(product.category);
   document.getElementById('productModalTitle').textContent = 'Edit Menu';
   document.getElementById('saveProductBtn').textContent    = 'Perbarui Menu';
 
@@ -301,7 +319,7 @@ function onProductFormSubmit(e) {
     showFormError('productNameError', 'productName', 'Nama menu wajib diisi dan maksimal 100 karakter.');
     valid = false;
   }
-  if (!category) {
+  if (!category || !getCategories().some(item => item.name === category)) {
     showFormError('productCategoryError', 'productCategory', 'Kategori wajib dipilih.');
     valid = false;
   }
@@ -418,6 +436,94 @@ function renderOrderTable() {
 }
 
 // ─── ORDER FILTER ──────────────────────────────────────────────
+function initCategoryManagement() {
+  document.getElementById('categoryForm')?.addEventListener('submit', event => {
+    event.preventDefault();
+    const input = document.getElementById('categoryName');
+    const error = document.getElementById('categoryNameError');
+    const wasEditing = Boolean(editingCategoryId);
+    try {
+      const category = saveCategory(input.value, editingCategoryId);
+      resetCategoryForm();
+      refreshAll();
+      showToast(wasEditing ? 'Kategori berhasil diperbarui.' : `Kategori ${category.name} ditambahkan.`, 'success');
+    } catch (exception) {
+      error.textContent = exception.message;
+      error.classList.remove('hidden');
+    }
+  });
+  document.getElementById('cancelCategoryEdit')?.addEventListener('click', resetCategoryForm);
+  document.getElementById('categoryTableBody')?.addEventListener('click', event => {
+    const edit = event.target.closest('[data-edit-category]');
+    const remove = event.target.closest('[data-delete-category]');
+    if (edit) {
+      const category = getCategories().find(item => item.id === edit.dataset.editCategory);
+      if (!category) return;
+      editingCategoryId = category.id;
+      document.getElementById('categoryName').value = category.name;
+      document.getElementById('saveCategoryBtn').textContent = 'Simpan Perubahan';
+      document.getElementById('cancelCategoryEdit').classList.remove('hidden');
+      document.getElementById('categoryName').focus();
+    }
+    if (remove) {
+      const category = getCategories().find(item => item.id === remove.dataset.deleteCategory);
+      if (!category || !confirm(`Hapus kategori "${category.name}"?`)) return;
+      try { deleteCategory(category.id); refreshAll(); showToast('Kategori berhasil dihapus.', 'success'); }
+      catch (exception) { showToast(exception.message, 'warning'); }
+    }
+  });
+}
+
+function resetCategoryForm() {
+  editingCategoryId = null;
+  document.getElementById('categoryForm')?.reset();
+  document.getElementById('saveCategoryBtn').textContent = 'Tambah Kategori';
+  document.getElementById('cancelCategoryEdit').classList.add('hidden');
+  const error = document.getElementById('categoryNameError');
+  error.textContent = '';
+  error.classList.add('hidden');
+}
+
+function renderCategoryTable() {
+  const tbody = document.getElementById('categoryTableBody');
+  if (!tbody) return;
+  const categories = getCategories();
+  const products = getAllProducts();
+  tbody.innerHTML = categories.length ? categories.map(category => {
+    const count = products.filter(product => String(product.category || '').toLocaleLowerCase('id') === category.name.toLocaleLowerCase('id')).length;
+    return `<tr><td>${escapeHtml(category.name)}</td><td>${count}</td><td><div class="table-actions"><button class="btn btn--outline btn--sm" data-edit-category="${escapeHtml(category.id)}">Edit</button><button class="btn btn--sm btn--danger" data-delete-category="${escapeHtml(category.id)}">Hapus</button></div></td></tr>`;
+  }).join('') : '<tr><td colspan="3" class="text-center text-muted">Belum ada kategori.</td></tr>';
+}
+
+function initExports() {
+  document.getElementById('exportProductsBtn')?.addEventListener('click', () => {
+    const products = getAllProducts();
+    downloadCsv('catering-mas-r-produk.csv', ['ID Produk','Nama Produk','Kategori','Harga','Deskripsi','Tersedia'], products.map(product => [product.id, product.name, product.category, product.price, product.description, product.available ? 'Ya' : 'Tidak']));
+  });
+  document.getElementById('exportOrdersBtn')?.addEventListener('click', () => {
+    const orders = getAllOrders().slice().sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+    downloadCsv('catering-mas-r-pesanan.csv', ['ID Pesanan','Nama Pelanggan','Telepon','Jenis','Alamat','Tanggal','Waktu','Status Pesanan','Status Pembayaran','Subtotal','Biaya Delivery','Total','Item'], orders.map(order => [order.id, order.customerName, order.customerPhone, order.orderType, order.address || '', order.date || '', order.time || '', order.status, order.paymentStatus || PAYMENT_STATUS.UNPAID, order.subtotal, order.deliveryFee || 0, order.total, JSON.stringify(order.items || [])]));
+  });
+}
+
+function downloadCsv(filename, headers, rows) {
+  const escapeCell = value => {
+    let text = String(value ?? '');
+    if (/^[=+@\\-\\t\\r]/.test(text)) text = `'${text}`;
+    return `"${text.replace(/"/g, '""')}"`;
+  };
+  const csv = [headers, ...rows].map(row => row.map(escapeCell).join(',')).join('\r\n');
+  const blob = new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+  showToast('File CSV berhasil disiapkan.', 'success');
+}
 function initOrderFilter() {
   document.getElementById('orderFilter')?.addEventListener('change', function () {
     orderFilterStatus = this.value;
