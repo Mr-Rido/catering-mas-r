@@ -10,17 +10,14 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="./src/styles/main.css" />
-  <link rel="stylesheet" href="./src/styles/responsive.css" />
-  <link rel="stylesheet" href="./src/styles/checkout.css" />
-  <link rel="stylesheet" href="./src/styles/navigation.css" />
+  <link rel="stylesheet" href="./src/css/style.css" />
+  <link rel="stylesheet" href="./src/css/checkout.css" />
 </head>
 <body>
 
   <div id="customerNavigation"></div>
 
   <main>
-    <!-- Page header -->
     <header class="page-header">
       <div class="container">
         <h1 class="page-header__title">Selesaikan Pesanan</h1>
@@ -31,7 +28,7 @@
     <section class="section--ivory" style="padding: 3rem 0 5rem;">
       <div class="container">
 
-        <!-- Keranjang kosong -->
+        <!-- empty state -->
         <div class="checkout-empty hidden" id="checkoutEmpty">
           <div class="checkout-empty__content">
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.2" stroke="currentColor" aria-hidden="true">
@@ -43,10 +40,9 @@
           </div>
         </div>
 
-        <!-- Form checkout -->
+        <!-- form checkout -->
         <div class="checkout-layout" id="checkoutLayout">
 
-          <!-- Kiri: Form -->
           <div class="checkout-form-col">
             <div class="checkout-card">
               <h2 class="checkout-card__title">Informasi Pemesan</h2>
@@ -54,7 +50,6 @@
 
               <form id="checkoutForm" novalidate>
 
-                <!-- Nama -->
                 <div class="form-group">
                   <label for="custName" class="form-label form-label--required">Nama Lengkap</label>
                   <input type="text" id="custName" name="custName" class="form-control"
@@ -62,7 +57,6 @@
                   <span class="form-error hidden" id="custNameError"></span>
                 </div>
 
-                <!-- Telepon -->
                 <div class="form-group">
                   <label for="custPhone" class="form-label form-label--required">Nomor Telepon</label>
                   <input type="tel" id="custPhone" name="custPhone" class="form-control"
@@ -70,7 +64,6 @@
                   <span class="form-error hidden" id="custPhoneError"></span>
                 </div>
 
-                <!-- Jenis Pesanan -->
                 <div class="form-group">
                   <fieldset>
                     <legend class="form-label form-label--required">Jenis Pesanan</legend>
@@ -88,7 +81,6 @@
                   <span class="form-error hidden" id="orderTypeError"></span>
                 </div>
 
-                <!-- Alamat (hanya delivery) -->
                 <div class="form-group hidden" id="addressGroup">
                   <label for="custAddress" class="form-label form-label--required">Alamat Pengiriman</label>
                   <textarea id="custAddress" name="custAddress" class="form-control"
@@ -125,7 +117,6 @@
                   </div>
                 </div>
 
-                <!-- Catatan -->
                 <div class="form-group">
                   <label for="orderNote" class="form-label">
                     Catatan Tambahan <span style="color:var(--clr-muted);font-weight:400">(opsional)</span>
@@ -136,7 +127,6 @@
                   <span class="form-error hidden" id="orderNoteError"></span>
                 </div>
 
-                <!-- Peringatan syarat minimum / ketersediaan -->
                 <div class="checkout-alert hidden" id="checkoutRuleAlert" role="alert" aria-live="polite">
                   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z" />
@@ -154,15 +144,13 @@
             </div>
           </div>
 
-          <!-- Kanan: Ringkasan -->
+          <!-- summary -->
           <aside class="checkout-summary-col" aria-label="Ringkasan pesanan">
             <div class="checkout-card checkout-card--sticky">
               <h2 class="checkout-card__title">Ringkasan Pesanan</h2>
               <hr class="divider" />
 
-              <ul class="order-items" id="orderItems" aria-live="polite">
-                <!-- JS mengisi daftar item -->
-              </ul>
+              <ul class="order-items" id="orderItems" aria-live="polite"></ul>
 
               <hr class="divider" />
 
@@ -193,7 +181,7 @@
           </aside>
         </div>
 
-        <!-- Konfirmasi sukses -->
+        <!-- success -->
         <div class="order-success hidden" id="orderSuccess" role="alert">
           <div class="order-success__content">
             <div class="order-success__icon" aria-hidden="true">
@@ -203,7 +191,7 @@
             </div>
             <h2>Pesanan Berhasil Dibuat!</h2>
             <p>Terima kasih, <strong id="successCustomerName"></strong>. Pesanan Anda berhasil disimpan.</p>
-            <p id="successMessage" class="order-success__note">Pesanan menunggu pembayaran simulasi.</p>
+            <p id="successMessage" class="order-success__note">Pesanan menunggu pembayaran.</p>
             <div class="order-success__id">
               Nomor Pesanan: <strong id="successOrderId"></strong>
             </div>
@@ -212,8 +200,7 @@
             </div>
             <p class="order-success__note">Simpan nomor pesanan Anda untuk melihat perkembangannya.</p>
             <div class="payment-simulation">
-              <p class="payment-simulation__notice">Pembayaran ini merupakan simulasi untuk keperluan demonstrasi, bukan transaksi uang sungguhan.</p>
-              <button type="button" class="btn btn--gold" id="payOrderButton">Bayar Sekarang (Simulasi)</button>
+              <button type="button" class="btn btn--gold" id="payOrderButton">Bayar Sekarang</button>
               <p class="payment-simulation__result hidden" id="paymentResult" role="status"></p>
             </div>
 
@@ -229,7 +216,7 @@
     </section>
   </main>
 
-  <!-- Footer -->
+  <!-- footer -->
   <footer class="footer" id="contact" role="contentinfo">
     <div class="container">
       <div class="footer__grid">
@@ -263,7 +250,6 @@
 
   <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
 
-  <!-- Entry point -->
-  <script type="module" src="./src/modules/checkout.js"></script>
+  <script type="module" src="./src/js/pages/checkout.js"></script>
 </body>
 </html>

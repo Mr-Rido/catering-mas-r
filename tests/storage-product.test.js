@@ -14,8 +14,8 @@ class MemoryStorage {
 
 globalThis.localStorage = new MemoryStorage();
 
-const { StorageService } = await import('../src/services/storage-service.js');
-const { saveProduct, softDeleteProduct, getAllProducts } = await import('../src/services/product-service.js');
+const { StorageService } = await import('../src/js/services/storage-service.js');
+const { saveProduct, softDeleteProduct, getAllProducts } = await import('../src/js/services/product-service.js');
 
 function reset() {
   globalThis.localStorage = new MemoryStorage();

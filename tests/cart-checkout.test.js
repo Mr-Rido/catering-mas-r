@@ -14,9 +14,9 @@ globalThis.CustomEvent = class CustomEvent {
 };
 globalThis.window = { dispatchEvent() {} };
 
-const { StorageService } = await import('../src/services/storage-service.js');
-const { getCart, getCartTotals, validateCart, saveCart } = await import('../src/services/cart-service.js');
-const { createOrder } = await import('../src/services/order-service.js');
+const { StorageService } = await import('../src/js/services/storage-service.js');
+const { getCart, getCartTotals, validateCart, saveCart } = await import('../src/js/services/cart-service.js');
+const { createOrder } = await import('../src/js/services/order-service.js');
 
 const products = [
   { id: 'P001', name: 'Nasi', price: 30000, available: true, deleted: false },
@@ -103,7 +103,7 @@ test('total yang melampaui batas integer aman ditolak', () => {
 });
 
 test('jadwal delivery menolak tanggal yang sudah lewat', async () => {
-  const { getLocalDate, validateScheduledDelivery } = await import('../src/utils/schedule-validator.js');
+  const { getLocalDate, validateScheduledDelivery } = await import('../src/js/utils/schedule-validator.js');
   const now = new Date(2026, 11, 3, 14, 30);
   assert.match(validateScheduledDelivery('2026-12-02', '15:00', now), /tidak boleh di masa lalu/);
   assert.equal(validateScheduledDelivery('2026-12-04', '08:00', now), '');
@@ -111,7 +111,7 @@ test('jadwal delivery menolak tanggal yang sudah lewat', async () => {
 });
 
 test('jadwal delivery menolak waktu sekarang atau yang sudah lewat pada hari yang sama', async () => {
-  const { validateScheduledDelivery } = await import('../src/utils/schedule-validator.js');
+  const { validateScheduledDelivery } = await import('../src/js/utils/schedule-validator.js');
   const now = new Date(2026, 11, 3, 14, 30);
   assert.match(validateScheduledDelivery('2026-12-03', '14:30', now), /setelah waktu sekarang/);
   assert.match(validateScheduledDelivery('2026-12-03', '14:00', now), /setelah waktu sekarang/);
@@ -119,6 +119,6 @@ test('jadwal delivery menolak waktu sekarang atau yang sudah lewat pada hari yan
 });
 
 test('jadwal delivery mewajibkan tanggal dan waktu', async () => {
-  const { validateScheduledDelivery } = await import('../src/utils/schedule-validator.js');
+  const { validateScheduledDelivery } = await import('../src/js/utils/schedule-validator.js');
   assert.match(validateScheduledDelivery('', '', new Date()), /wajib diisi/);
 });

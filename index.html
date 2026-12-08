@@ -12,10 +12,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
 
   
-  <link rel="stylesheet" href="./src/styles/main.css" />
-  <link rel="stylesheet" href="./src/styles/responsive.css" />
-  <link rel="stylesheet" href="./src/styles/home.css" />
-  <link rel="stylesheet" href="./src/styles/navigation.css" />
+  <link rel="stylesheet" href="./src/css/style.css" />
+  <link rel="stylesheet" href="./src/css/home.css" />
 </head>
 <body>
 
@@ -56,7 +54,13 @@
       
       <div class="hero-ed__visual">
         <div class="hero-ed__img-frame">
-          <img src="./images/main.jpg" alt="Sajian catering pilihan Catering Mas R" class="hero-ed__img" />
+          <img src="./images/main.jpg" alt="Sajian catering pilihan Catering Mas R" class="hero-ed__img" id="heroImg" fetchpriority="high" decoding="async" />
+          <div class="hero-ed__placeholder hidden" id="heroImgFallback" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.2" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" d="m2.25 15.75 5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Z" />
+            </svg>
+            <span class="hero-ed__placeholder-label">Catering Mas R</span>
+          </div>
 
           
           <div class="hero-ed__badge" aria-hidden="true">
@@ -194,7 +198,7 @@
           <div class="step-card">
             <div class="step-card__number" aria-hidden="true">4</div>
             <h3 class="step-card__title">Konfirmasi Pesanan</h3>
-            <p class="step-card__desc">Selesaikan pembayaran simulasi. Admin akan memeriksa dan mengonfirmasi pesanan Anda.</p>
+            <p class="step-card__desc">Selesaikan pembayaran. Admin akan memeriksa dan mengonfirmasi pesanan Anda.</p>
           </div>
         </div>
 
@@ -254,6 +258,6 @@
   <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
 
   
-  <script type="module" src="./src/main.js"></script>
+  <script type="module" src="./src/js/pages/home.js"></script>
 </body>
 </html>

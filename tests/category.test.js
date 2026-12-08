@@ -9,9 +9,9 @@ class MemoryStorage {
 }
 
 globalThis.localStorage = new MemoryStorage();
-const { StorageService } = await import('../src/services/storage-service.js');
-const { getCategories, saveCategory, deleteCategory } = await import('../src/services/category-service.js');
-const { saveProduct, getAllProducts } = await import('../src/services/product-service.js');
+const { StorageService } = await import('../src/js/services/storage-service.js');
+const { getCategories, saveCategory, deleteCategory } = await import('../src/js/services/category-service.js');
+const { saveProduct, getAllProducts } = await import('../src/js/services/product-service.js');
 
 function reset() { globalThis.localStorage = new MemoryStorage(); }
 const product = { id: 'P901', name: 'Menu Uji', category: 'Makanan', price: 25000, description: 'Deskripsi uji', image: null, available: true, deleted: false };

@@ -10,16 +10,14 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="./src/styles/main.css" />
-  <link rel="stylesheet" href="./src/styles/responsive.css" />
-  <link rel="stylesheet" href="./src/styles/admin.css" />
+  <link rel="stylesheet" href="./src/css/style.css" />
+  <link rel="stylesheet" href="./src/css/admin.css" />
 </head>
 <body>
 
-  <!-- Admin layout -->
   <div class="admin-layout">
 
-    <!-- Sidebar -->
+    <!-- sidebar -->
     <aside class="admin-sidebar" id="adminSidebar" aria-label="Navigasi admin">
       <div class="admin-sidebar__header">
         <p class="admin-sidebar__brand">Catering Mas R</p>
@@ -58,12 +56,11 @@
       </div>
     </aside>
 
-    <!-- Main content -->
+    <!-- main -->
     <div class="admin-main">
 
-      <!-- Top bar -->
       <header class="admin-topbar">
-        <button class="admin-topbar__toggle" id="sidebarToggle" aria-label="Toggle sidebar">
+        <button class="admin-topbar__toggle" id="sidebarToggle" type="button" aria-label="Toggle sidebar" aria-expanded="false" aria-controls="adminSidebar">
           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" style="width:20px;height:20px;">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
           </svg>
@@ -72,10 +69,9 @@
         <span style="font-size:0.75rem;color:var(--clr-muted);">Catering Mas R Admin</span>
       </header>
 
-      <!-- Content -->
       <div class="admin-content">
 
-        <!-- Stats -->
+        <!-- stats -->
         <div class="stats-grid" id="statsGrid">
           <div class="stat-card">
             <p class="stat-card__label">Total Menu</p>
@@ -99,7 +95,7 @@
           </div>
         </div>
 
-        <!-- Panel: Manajemen Menu -->
+        <!-- menu panel -->
         <div class="admin-panel active" id="menuPanel">
           <div class="admin-section-header">
             <h2 class="admin-section-title">Daftar Menu</h2>
@@ -136,7 +132,7 @@
           </div>
         </div>
 
-        <!-- Panel: Manajemen Kategori -->
+        <!-- category panel -->
         <div class="admin-panel" id="categoryPanel">
           <div class="admin-section-header">
             <h2 class="admin-section-title">Pengelolaan Kategori</h2>
@@ -161,7 +157,7 @@
           </div>
         </div>
 
-        <!-- Panel: Manajemen Pesanan -->
+        <!-- order panel -->
         <div class="admin-panel" id="orderPanel">
           <div class="admin-section-header">
             <h2 class="admin-section-title">Daftar Pesanan</h2>
@@ -211,7 +207,7 @@
     </div>
   </div>
 
-  <!-- Modal: Tambah/Edit Produk -->
+  <!-- product modal -->
   <div class="modal-overlay" id="productModal" role="dialog" aria-modal="true" aria-labelledby="productModalTitle">
     <div class="modal">
       <div class="modal__header">
@@ -254,8 +250,9 @@
 
         <div class="form-group">
           <label for="productImage" class="form-label">Path Gambar</label>
-          <input type="text" id="productImage" class="form-control" placeholder="public/images/nama-menu.jpg" />
-          <span style="font-size:0.75rem;color:var(--clr-muted);display:block;margin-top:4px;">Kosongkan jika gambar belum tersedia.</span>
+          <input type="text" id="productImage" class="form-control" placeholder="./images/nama-menu.jpg" />
+          <span style="font-size:0.75rem;color:var(--clr-muted);display:block;margin-top:4px;">Gunakan path relatif (mis. ./images/nama-menu.jpg) atau URL https://. Kosongkan jika belum tersedia.</span>
+          <span class="form-error hidden" id="productImageError"></span>
         </div>
 
         <div class="form-group">
@@ -273,9 +270,9 @@
     </div>
   </div>
 
-  <!-- Modal: Detail Pesanan -->
+  <!-- order modal -->
   <div class="modal-overlay" id="orderModal" role="dialog" aria-modal="true" aria-labelledby="orderModalTitle">
-    <div class="modal" style="max-width:600px;">
+    <div class="modal modal--wide">
       <div class="modal__header">
         <h2 class="modal__title" id="orderModalTitle">Detail Pesanan</h2>
         <button class="modal__close" id="closeOrderModal" aria-label="Tutup modal">
@@ -284,17 +281,14 @@
           </svg>
         </button>
       </div>
-      <!-- JS akan mengisi konten detail pesanan -->
       <div id="orderDetailContent"></div>
     </div>
   </div>
 
-  <!-- Overlay backdrop untuk sidebar mobile -->
   <div class="sidebar-backdrop hidden" id="sidebarBackdrop" aria-hidden="true"></div>
 
   <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
 
-  <!-- Entry point: admin -->
-  <script type="module" src="./src/modules/admin.js"></script>
+  <script type="module" src="./src/js/pages/admin.js"></script>
 </body>
 </html>

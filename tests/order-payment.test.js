@@ -12,11 +12,11 @@ globalThis.localStorage = new MemoryStorage();
 globalThis.CustomEvent = class CustomEvent { constructor(type) { this.type = type; } };
 globalThis.window = { dispatchEvent() {} };
 
-const { StorageService } = await import('../src/services/storage-service.js');
+const { StorageService } = await import('../src/js/services/storage-service.js');
 const {
   createOrder, getOrderById, getAllowedNextStatuses, payOrder,
   updateOrderStatus, ORDER_STATUS, PAYMENT_STATUS
-} = await import('../src/services/order-service.js');
+} = await import('../src/js/services/order-service.js');
 
 function setup() {
   localStorage = new MemoryStorage();
